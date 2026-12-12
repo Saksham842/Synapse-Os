@@ -42,6 +42,13 @@ def _canonical_bytes(sender: str, timestamp: float, nonce: str, payload: dict[st
     return json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
 
 
+def _resolve_secret(secret: str | None) -> bytes:
+    val = secret if secret is not None else os.getenv("FEDERATION_SECRET", "").strip()
+    if not val:
+        raise ValueError("FEDERATION_SECRET must be set or passed explicitly")
+    return val.encode("utf-8")
+
+
 def sign_envelope(
     sender: str,
     payload: dict[str, Any],
@@ -49,7 +56,7 @@ def sign_envelope(
     timestamp: float | None = None,
     nonce: str | None = None,
 ) -> dict[str, Any]:
-    key = (secret or os.getenv("FEDERATION_SECRET", "synapseos_dev_secret")).encode("utf-8")
+    key = _resolve_secret(secret)
     ts = round(time.time() if timestamp is None else float(timestamp), 3)
     msg_nonce = nonce or uuid.uuid4().hex
     sig = hmac.new(key, _canonical_bytes(sender, ts, msg_nonce, payload), hashlib.sha256).hexdigest()
@@ -73,7 +80,7 @@ def verify_envelope(
     if abs(ts_now - ts_msg) > STALE_WINDOW_SEC:
         return False, "stale_timestamp"
 
-    key = (secret or os.getenv("FEDERATION_SECRET", "synapseos_dev_secret")).encode("utf-8")
+    key = _resolve_secret(secret)
     expected = hmac.new(
         key,
         _canonical_bytes(envelope["sender"], ts_msg, envelope["nonce"], envelope["payload"]),

@@ -5,23 +5,16 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-for p in (
-    ROOT,
-    ROOT / "playbooks" / "back_office" / "receipt_scanner" / "toolbox",
-    ROOT / "playbooks" / "back_office" / "expense_reconciler" / "toolbox",
-    ROOT / "playbooks" / "back_office" / "bank_reconciliation" / "toolbox",
-):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+from src.paths import DEFAULT_WORKSPACE, ensure_toolbox_paths
+from src.subsystems.allocator import WorkloadBid, solve_nash_usd_allocation
+
+ensure_toolbox_paths()
 
 from parse_normalize import run_parse_normalize
 from cost_leak_check import run_cost_leak_check
 from bank_match import run_bank_match
-from src.subsystems.allocator import WorkloadBid, solve_nash_usd_allocation
 
 PROTECTED_PATTERN = re.compile(r"(SELECT\s+|FROM\s+|\{.*\}|\bINV-\d+\b|\b\d{4}-\d{2}-\d{2}\b|\$[\d,.]+|\b\d+(?:\.\d+)?\b)", re.IGNORECASE)
 
@@ -35,7 +28,7 @@ def safe_compress_prose(text: str) -> tuple[str, bool]:
 
 
 def run_ablation(
-    workspace_dir: Path = Path("workspace/finance-ops"),
+    workspace_dir: Path = DEFAULT_WORKSPACE,
     output_dir: Path = Path("benchmarks/results"),
     enable_compression: bool = False,
 ) -> dict:
