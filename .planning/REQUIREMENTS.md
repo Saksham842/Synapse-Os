@@ -6,10 +6,10 @@
 ## v1 Requirements (Phase-A)
 
 ### Stage 0 — Skeleton & Synthetic Benchmark
-- [ ] **STG0-01**: Scaffold Phase-A repo layout (`src/`, `playbooks/back_office/`, `workspace/finance-ops/`, `scripts/`, `benchmarks/`, `tests/`) with `.env` model configuration (`FRONTIER_MODEL`, `CHEAP_MODEL`, `EMBEDDING_MODEL`; zero `gemini-2.5-*` or `text-embedding-004`).
-- [ ] **STG0-02**: Create SQLite schema (`tasks`, `agent_runs`, `reputation`, `approval_queue`) enforcing `CHECK (autonomy_level = 'human-assisted')` and zero auto-commit ledger writes.
-- [ ] **STG0-03**: Build deterministic 100-record **Synthetic SMB Benchmark** generator (`SYNTHETIC_BENCHMARK_100`) producing `workspace/finance-ops/inputs/{receipts.json, bank_feed.csv, ledger_invoices.json, ground_truth.json}` with deliberate duplicates, >20% vendor spend spikes, tax/rounding deltas, split payments, and missing POs.
-- [ ] **STG0-04**: Implement `playbooks/back_office/receipt_scanner/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) writing normalized outputs to `workspace/finance-ops/parsed/`, with `pytest` unit tests.
+- [x] **STG0-01**: Scaffold Phase-A repo layout (`src/`, `playbooks/back_office/`, `workspace/finance-ops/`, `scripts/`, `benchmarks/`, `tests/`) with `.env` model configuration (`FRONTIER_MODEL`, `CHEAP_MODEL`, `EMBEDDING_MODEL`; zero `gemini-2.5-*` or `text-embedding-004`).
+- [x] **STG0-02**: Create SQLite schema (`tasks`, `agent_runs`, `reputation`, `approval_queue`) enforcing `CHECK (autonomy_level = 'human-assisted')` and zero auto-commit ledger writes.
+- [x] **STG0-03**: Build deterministic 100-record **Synthetic SMB Benchmark** generator (`SYNTHETIC_BENCHMARK_100`) producing `workspace/finance-ops/inputs/{receipts.json, bank_feed.csv, ledger_invoices.json, ground_truth.json}` with deliberate duplicates, >20% vendor spend spikes, tax/rounding deltas, split payments, and missing POs.
+- [x] **STG0-04**: Implement `playbooks/back_office/receipt_scanner/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) writing normalized outputs to `workspace/finance-ops/parsed/`, with `pytest` unit tests.
 
 ### Stage 1 — Minimal Wedge & Baseline
 - [ ] **STG1-01**: Implement `playbooks/back_office/expense_reconciler/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) enforcing `rules.md` human-interrupt hard stops (duplicate invoices, >20% vendor spend spikes, missing POs, unverified vendors), `>= 80%` confidence filtering, and `CRITICAL`/`HIGH` severity gating.
@@ -51,10 +51,10 @@
 
 | Requirement | Phase | Status |
 | --- | --- | --- |
-| STG0-01 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Pending |
-| STG0-02 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Pending |
-| STG0-03 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Pending |
-| STG0-04 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Pending |
+| STG0-01 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
+| STG0-02 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
+| STG0-03 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
+| STG0-04 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
 | STG1-01 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
 | STG1-02 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
 | STG1-03 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
