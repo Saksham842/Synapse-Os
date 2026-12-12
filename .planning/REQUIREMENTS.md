@@ -12,11 +12,11 @@
 - [x] **STG0-04**: Implement `playbooks/back_office/receipt_scanner/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) writing normalized outputs to `workspace/finance-ops/parsed/`, with `pytest` unit tests.
 
 ### Stage 1 — Minimal Wedge & Baseline
-- [ ] **STG1-01**: Implement `playbooks/back_office/expense_reconciler/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) enforcing `rules.md` human-interrupt hard stops (duplicate invoices, >20% vendor spend spikes, missing POs, unverified vendors), `>= 80%` confidence filtering, and `CRITICAL`/`HIGH` severity gating.
-- [ ] **STG1-02**: Implement `playbooks/back_office/bank_reconciliation/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) including the `$0.00` deterministic re-check pass over prior unresolved exceptions when new rows arrive.
-- [ ] **STG1-03**: Implement `scripts/doctor.py` verifying all `playbooks/back_office/*/manifest.json` packages and workspace contracts, plus the Back Office Queen runner with Folder-as-Handoff-Contract (`inputs/ -> parsed/ -> reconciled/ -> exceptions/ -> review/checklist.md`) and bounded reflection loop (max 2 retries on itemized defect tags).
-- [ ] **STG1-04**: Build the **minimal** Approval Queue (FastAPI + minimal side-by-side UI) displaying conflicting source records, `DONE MEANS` results, and `Approve` / `Reject (with reason)` actions, plus `review/playbook_diffs/` diff proposal on rejection (strictly NO Stage 3 UI).
-- [ ] **STG1-05**: Implement `benchmarks/run_baseline.py` running all 100 `SYNTHETIC_BENCHMARK_100` records through an unthrottled frontier model and recording Baseline USD, tokens, latency, and match accuracy in SQLite.
+- [x] **STG1-01**: Implement `playbooks/back_office/expense_reconciler/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) enforcing `rules.md` human-interrupt hard stops (duplicate invoices, >20% vendor spend spikes, missing POs, unverified vendors), `>= 80%` confidence filtering, and `CRITICAL`/`HIGH` severity gating.
+- [x] **STG1-02**: Implement `playbooks/back_office/bank_reconciliation/` (`PLAYBOOK.md`, `$0.00` `toolbox/`, `manifest.json`) including the `$0.00` deterministic re-check pass over prior unresolved exceptions when new rows arrive.
+- [x] **STG1-03**: Implement `scripts/doctor.py` verifying all `playbooks/back_office/*/manifest.json` packages and workspace contracts, plus the Back Office Queen runner with Folder-as-Handoff-Contract (`inputs/ -> parsed/ -> reconciled/ -> exceptions/ -> review/checklist.md`) and bounded reflection loop (max 2 retries on itemized defect tags).
+- [x] **STG1-04**: Build the **minimal** Approval Queue (FastAPI + minimal side-by-side UI) displaying conflicting source records, `DONE MEANS` results, and `Approve` / `Reject (with reason)` actions, plus `review/playbook_diffs/` diff proposal on rejection (strictly NO Stage 3 UI).
+- [x] **STG1-05**: Implement `benchmarks/run_baseline.py` running all 100 `SYNTHETIC_BENCHMARK_100` records through an unthrottled frontier model and recording Baseline USD, tokens, latency, and match accuracy in SQLite.
 
 ### Stage 2 — Control Plane, Stability Retest & Ablation
 - [ ] **STG2-01**: Cherry-pick and adapt `src/subsystems/allocator.py` (CVXPY Nash Bargaining over real USD/token batch budgets, `V_i_eff = R_i * V_i_claimed`, equal-split fallback + logging when `sum(f_min) > F_max`).
@@ -55,11 +55,11 @@
 | STG0-02 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
 | STG0-03 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
 | STG0-04 | Phase 1: Stage 0 — Skeleton & Synthetic Benchmark | Complete |
-| STG1-01 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
-| STG1-02 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
-| STG1-03 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
-| STG1-04 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
-| STG1-05 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Pending |
+| STG1-01 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Complete |
+| STG1-02 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Complete |
+| STG1-03 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Complete |
+| STG1-04 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Complete |
+| STG1-05 | Phase 2: Stage 1 — Minimal Wedge & Baseline | Complete (live run pending API key) |
 | STG2-01 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Pending |
 | STG2-02 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Pending |
 | STG2-03 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Pending |
