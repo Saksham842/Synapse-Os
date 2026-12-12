@@ -3,21 +3,14 @@
 from __future__ import annotations
 
 import json
-import sys
 import uuid
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-for p in (
-    ROOT,
-    ROOT / "playbooks" / "back_office" / "receipt_scanner" / "toolbox",
-    ROOT / "playbooks" / "back_office" / "expense_reconciler" / "toolbox",
-    ROOT / "playbooks" / "back_office" / "bank_reconciliation" / "toolbox",
-):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
-
 from src.db import init_db
+from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ensure_toolbox_paths
+
+ensure_toolbox_paths()
+
 from parse_normalize import run_parse_normalize
 from verify_done_means import run_verify
 from exact_match import run_exact_match
@@ -28,8 +21,8 @@ MAX_REFLECTION_RETRIES = 2
 
 
 def run_back_office_queen(
-    workspace_dir: Path = Path("workspace/finance-ops"),
-    db_path: Path = Path("workspace/finance-ops/synapse.db"),
+    workspace_dir: Path = DEFAULT_WORKSPACE,
+    db_path: Path = DEFAULT_DB,
     max_retries: int = MAX_REFLECTION_RETRIES,
 ) -> dict:
     if max_retries > MAX_REFLECTION_RETRIES:
@@ -57,13 +50,9 @@ def run_back_office_queen(
         workspace_dir / "reconciled" / "bank_matches.json",
     )
 
-    # Bounded reflection loop (max 2 retries per itemized defect tag) before escalating to Approval Queue.
+    # Bounded reflection loop: deterministic hard-stop rules.md defects cannot self-clear, so escalate after cap
     escalated = 0
     for ex in leaks_res["exceptions"]:
-        retries = 0
-        while retries < max_retries:
-            retries += 1
-            # Deterministic re-check cannot clear hard-stop rules.md violations; escalate after max_retries.
         severities = [f["severity"] for f in ex["findings"]]
         top_severity = "CRITICAL" if "CRITICAL" in severities else "HIGH"
         conn.execute(
