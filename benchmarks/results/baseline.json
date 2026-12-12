@@ -1,0 +1,14 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "mode": "unthrottled_frontier_baseline",
+  "status": "blocked_missing_api_key",
+  "frontier_model": "gemini-3.1-pro-preview",
+  "cheap_model": "gemini-3-flash-preview",
+  "total_records": 100,
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "cost_usd": 0.0,
+  "wall_clock_sec": 0.0,
+  "accuracy": null,
+  "note": "Set GEMINI_API_KEY in .env or environment to execute live unthrottled frontier baseline."
+}

@@ -1,0 +1,606 @@
+{
+  "matched": [
+    {
+      "record_id": "REC-001",
+      "bank_tx_id": "BNK-001",
+      "amount": 476.86,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-002",
+      "bank_tx_id": "BNK-002",
+      "amount": 139.84,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-003",
+      "bank_tx_id": "BNK-003",
+      "amount": 286.93,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-004",
+      "bank_tx_id": "BNK-004",
+      "amount": 363.64,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-005",
+      "bank_tx_id": "BNK-005",
+      "amount": 458.57,
+      "date_delta_days": 2
+    },
+    {
+      "record_id": "REC-006",
+      "bank_tx_id": "BNK-006",
+      "amount": 354.29,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-007",
+      "bank_tx_id": "BNK-007",
+      "amount": 62.81,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-008",
+      "bank_tx_id": "BNK-008",
+      "amount": 62.81,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-009",
+      "bank_tx_id": "BNK-009",
+      "amount": 168.97,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-010",
+      "bank_tx_id": "BNK-010",
+      "amount": 2217.05,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-011",
+      "bank_tx_id": "BNK-011",
+      "amount": 2217.05,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-012",
+      "bank_tx_id": "BNK-012",
+      "amount": 61.12,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-013",
+      "bank_tx_id": "BNK-013",
+      "amount": 205.06,
+      "date_delta_days": 3
+    },
+    {
+      "record_id": "REC-014",
+      "bank_tx_id": "BNK-014",
+      "amount": 172.02,
+      "date_delta_days": 2
+    },
+    {
+      "record_id": "REC-015",
+      "bank_tx_id": "BNK-015",
+      "amount": 172.02,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-016",
+      "bank_tx_id": "BNK-016",
+      "amount": 515.58,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-017",
+      "bank_tx_id": "BNK-017",
+      "amount": 454.32,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-018",
+      "bank_tx_id": "BNK-018",
+      "amount": 51.2,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-019",
+      "bank_tx_id": "BNK-019",
+      "amount": 51.2,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-020",
+      "bank_tx_id": "BNK-020",
+      "amount": 92.64,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-021",
+      "bank_tx_id": "BNK-021",
+      "amount": 54.42,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-022",
+      "bank_tx_id": "BNK-022",
+      "amount": 659.87,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-023",
+      "bank_tx_id": "BNK-023",
+      "amount": 547.87,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-024",
+      "bank_tx_id": "BNK-024",
+      "amount": 265.84,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-025",
+      "bank_tx_id": "BNK-025",
+      "amount": 2879.41,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-026",
+      "bank_tx_id": "BNK-026",
+      "amount": 380.18,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-027",
+      "bank_tx_id": "BNK-027",
+      "amount": 991.52,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-028",
+      "bank_tx_id": "BNK-028",
+      "amount": 49.66,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-029",
+      "bank_tx_id": "BNK-029",
+      "amount": 299.88,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-030",
+      "bank_tx_id": "BNK-030",
+      "amount": 133.06,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-031",
+      "bank_tx_id": "BNK-031",
+      "amount": 101.98,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-032",
+      "bank_tx_id": "BNK-032",
+      "amount": 72.57,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-033",
+      "bank_tx_id": "BNK-033",
+      "amount": 64.23,
+      "date_delta_days": 2
+    },
+    {
+      "record_id": "REC-034",
+      "bank_tx_id": "BNK-034",
+      "amount": 51.89,
+      "date_delta_days": 2
+    },
+    {
+      "record_id": "REC-035",
+      "bank_tx_id": "BNK-035",
+      "amount": 51.89,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-036",
+      "bank_tx_id": "BNK-036",
+      "amount": 416.19,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-037",
+      "bank_tx_id": "BNK-037",
+      "amount": 143.15,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-038",
+      "bank_tx_id": "BNK-038",
+      "amount": 491.42,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-039",
+      "bank_tx_id": "BNK-039",
+      "amount": 2061.26,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-040",
+      "bank_tx_id": "BNK-040",
+      "amount": 348.04,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-041",
+      "bank_tx_id": "BNK-041",
+      "amount": 59.17,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-042",
+      "bank_tx_id": "BNK-042",
+      "amount": 224.81,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-043",
+      "bank_tx_id": "BNK-043",
+      "amount": 449.71,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-044",
+      "bank_tx_id": "BNK-044",
+      "amount": 68.07,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-045",
+      "bank_tx_id": "BNK-045",
+      "amount": 533.69,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-046",
+      "bank_tx_id": "BNK-046",
+      "amount": 260.6,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-047",
+      "bank_tx_id": "BNK-047",
+      "amount": 162.85,
+      "date_delta_days": 3
+    },
+    {
+      "record_id": "REC-048",
+      "bank_tx_id": "BNK-048",
+      "amount": 50.05,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-049",
+      "bank_tx_id": "BNK-049",
+      "amount": 137.66,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-050",
+      "bank_tx_id": "BNK-050",
+      "amount": 639.23,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-051",
+      "bank_tx_id": "BNK-051",
+      "amount": 142.97,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-052",
+      "bank_tx_id": "BNK-052",
+      "amount": 286.86,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-053",
+      "bank_tx_id": "BNK-053",
+      "amount": 112.16,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-054",
+      "bank_tx_id": "BNK-054",
+      "amount": 613.54,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-055",
+      "bank_tx_id": "BNK-055",
+      "amount": 652.65,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-056",
+      "bank_tx_id": "BNK-056",
+      "amount": 147.03,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-057",
+      "bank_tx_id": "BNK-057",
+      "amount": 193.94,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-058",
+      "bank_tx_id": "BNK-058",
+      "amount": 63.23,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-059",
+      "bank_tx_id": "BNK-059",
+      "amount": 278.04,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-060",
+      "bank_tx_id": "BNK-060",
+      "amount": 68.22,
+      "date_delta_days": 2
+    },
+    {
+      "record_id": "REC-061",
+      "bank_tx_id": "BNK-061",
+      "amount": 92.79,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-062",
+      "bank_tx_id": "BNK-062",
+      "amount": 444.7,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-063",
+      "bank_tx_id": "BNK-063",
+      "amount": 76.04,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-064",
+      "bank_tx_id": "BNK-064",
+      "amount": 63.63,
+      "date_delta_days": 3
+    },
+    {
+      "record_id": "REC-065",
+      "bank_tx_id": "BNK-065",
+      "amount": 2157.01,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-066",
+      "bank_tx_id": "BNK-066",
+      "amount": 602.69,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-067",
+      "bank_tx_id": "BNK-067",
+      "amount": 1041.61,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-068",
+      "bank_tx_id": "BNK-068",
+      "amount": 52.61,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-069",
+      "bank_tx_id": "BNK-069",
+      "amount": 420.45,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-070",
+      "bank_tx_id": "BNK-070",
+      "amount": 236.07,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-071",
+      "bank_tx_id": "BNK-071",
+      "amount": 337.26,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-072",
+      "bank_tx_id": "BNK-072",
+      "amount": 70.07,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-073",
+      "bank_tx_id": "BNK-073",
+      "amount": 583.36,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-074",
+      "bank_tx_id": "BNK-074",
+      "amount": 63.77,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-075",
+      "bank_tx_id": "BNK-075",
+      "amount": 319.4,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-076",
+      "bank_tx_id": "BNK-076",
+      "amount": 253.63,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-077",
+      "bank_tx_id": "BNK-077",
+      "amount": 557.22,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-078",
+      "bank_tx_id": "BNK-078",
+      "amount": 557.22,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-079",
+      "bank_tx_id": "BNK-079",
+      "amount": 2074.13,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-080",
+      "bank_tx_id": "BNK-080",
+      "amount": 2074.13,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-081",
+      "bank_tx_id": "BNK-081",
+      "amount": 67.35,
+      "date_delta_days": 1
+    },
+    {
+      "record_id": "REC-082",
+      "bank_tx_id": "BNK-082",
+      "amount": 220.06,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-083",
+      "bank_tx_id": "BNK-083",
+      "amount": 320.58,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-084",
+      "bank_tx_id": "BNK-084",
+      "amount": 409.14,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-085",
+      "bank_tx_id": "BNK-085",
+      "amount": 161.02,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-086",
+      "bank_tx_id": "BNK-086",
+      "amount": 218.34,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-087",
+      "bank_tx_id": "BNK-087",
+      "amount": 289.42,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-088",
+      "bank_tx_id": "BNK-088",
+      "amount": 289.42,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-089",
+      "bank_tx_id": "BNK-089",
+      "amount": 324.7,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-090",
+      "bank_tx_id": "BNK-090",
+      "amount": 184.27,
+      "date_delta_days": 3
+    },
+    {
+      "record_id": "REC-091",
+      "bank_tx_id": "BNK-091",
+      "amount": 492.35,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-092",
+      "bank_tx_id": "BNK-092",
+      "amount": 172.37,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-093",
+      "bank_tx_id": "BNK-093",
+      "amount": 468.57,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-094",
+      "bank_tx_id": "BNK-094",
+      "amount": 296.31,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-095",
+      "bank_tx_id": "BNK-095",
+      "amount": 230.42,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-096",
+      "bank_tx_id": "BNK-096",
+      "amount": 61.27,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-097",
+      "bank_tx_id": "BNK-097",
+      "amount": 91.07,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-098",
+      "bank_tx_id": "BNK-098",
+      "amount": 148.17,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-099",
+      "bank_tx_id": "BNK-099",
+      "amount": 667.86,
+      "date_delta_days": 0
+    },
+    {
+      "record_id": "REC-100",
+      "bank_tx_id": "BNK-100",
+      "amount": 2547.7,
+      "date_delta_days": 0
+    }
+  ],
+  "unmatched": [],
+  "llm_cost_usd": 0.0
+}

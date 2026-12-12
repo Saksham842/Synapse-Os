@@ -1,0 +1,473 @@
+{
+  "exceptions": [
+    {
+      "record_id": "REC-003",
+      "vendor_normalized": "Chevron Commercial",
+      "total": 286.93,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-008",
+      "vendor_normalized": "QuickBooks Online",
+      "total": 62.81,
+      "defect_tags": [
+        "duplicate_invoice"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "record_id": "REC-010",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 2217.05,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-011",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 2217.05,
+      "defect_tags": [
+        "duplicate_invoice",
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        },
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-015",
+      "vendor_normalized": "Jobber",
+      "total": 172.02,
+      "defect_tags": [
+        "duplicate_invoice"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "record_id": "REC-018",
+      "vendor_normalized": "QuickBooks Online",
+      "total": 51.2,
+      "defect_tags": [
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-019",
+      "vendor_normalized": "QuickBooks Online",
+      "total": 51.2,
+      "defect_tags": [
+        "duplicate_invoice",
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        },
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-024",
+      "vendor_normalized": "Home Depot Pro",
+      "total": 265.84,
+      "defect_tags": [
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-025",
+      "vendor_normalized": "Metro Electrical Wholesale",
+      "total": 2879.41,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-027",
+      "vendor_normalized": "Chevron Commercial",
+      "total": 991.52,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-029",
+      "vendor_normalized": "Shell Fleet",
+      "total": 299.88,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-035",
+      "vendor_normalized": "QuickBooks Online",
+      "total": 51.89,
+      "defect_tags": [
+        "duplicate_invoice"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "record_id": "REC-037",
+      "vendor_normalized": "Unlisted Contractor Llc",
+      "total": 143.15,
+      "defect_tags": [
+        "unverified_vendor"
+      ],
+      "findings": [
+        {
+          "tag": "unverified_vendor",
+          "severity": "CRITICAL",
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "record_id": "REC-039",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 2061.26,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-051",
+      "vendor_normalized": "Fastcash Fuel Stop",
+      "total": 142.97,
+      "defect_tags": [
+        "unverified_vendor"
+      ],
+      "findings": [
+        {
+          "tag": "unverified_vendor",
+          "severity": "CRITICAL",
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "record_id": "REC-065",
+      "vendor_normalized": "Sunbelt Rentals",
+      "total": 2157.01,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-067",
+      "vendor_normalized": "Chevron Commercial",
+      "total": 1041.61,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-069",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 420.45,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-072",
+      "vendor_normalized": "Jobber",
+      "total": 70.07,
+      "defect_tags": [
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-074",
+      "vendor_normalized": "Shell Fleet",
+      "total": 63.77,
+      "defect_tags": [
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-076",
+      "vendor_normalized": "Home Depot Pro",
+      "total": 253.63,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-078",
+      "vendor_normalized": "Apex Lumber & Supply",
+      "total": 557.22,
+      "defect_tags": [
+        "duplicate_invoice"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "record_id": "REC-079",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 2074.13,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-080",
+      "vendor_normalized": "Valley Plumbing Supply",
+      "total": 2074.13,
+      "defect_tags": [
+        "duplicate_invoice",
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        },
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    },
+    {
+      "record_id": "REC-084",
+      "vendor_normalized": "Chevron Commercial",
+      "total": 409.14,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-085",
+      "vendor_normalized": "Fastcash Fuel Stop",
+      "total": 161.02,
+      "defect_tags": [
+        "unverified_vendor"
+      ],
+      "findings": [
+        {
+          "tag": "unverified_vendor",
+          "severity": "CRITICAL",
+          "confidence": 0.98
+        }
+      ]
+    },
+    {
+      "record_id": "REC-088",
+      "vendor_normalized": "Shell Fleet",
+      "total": 289.42,
+      "defect_tags": [
+        "duplicate_invoice"
+      ],
+      "findings": [
+        {
+          "tag": "duplicate_invoice",
+          "severity": "CRITICAL",
+          "confidence": 0.97
+        }
+      ]
+    },
+    {
+      "record_id": "REC-091",
+      "vendor_normalized": "Sunbelt Rentals",
+      "total": 492.35,
+      "defect_tags": [
+        "missing_po_ref"
+      ],
+      "findings": [
+        {
+          "tag": "missing_po_ref",
+          "severity": "HIGH",
+          "confidence": 0.96
+        }
+      ]
+    },
+    {
+      "record_id": "REC-097",
+      "vendor_normalized": "Shell Fleet",
+      "total": 91.07,
+      "defect_tags": [
+        "tax_rounding_delta"
+      ],
+      "findings": [
+        {
+          "tag": "tax_rounding_delta",
+          "severity": "HIGH",
+          "confidence": 0.99
+        }
+      ]
+    },
+    {
+      "record_id": "REC-100",
+      "vendor_normalized": "Sunbelt Rentals",
+      "total": 2547.7,
+      "defect_tags": [
+        "vendor_spend_spike"
+      ],
+      "findings": [
+        {
+          "tag": "vendor_spend_spike",
+          "severity": "HIGH",
+          "confidence": 0.95
+        }
+      ]
+    }
+  ],
+  "llm_cost_usd": 0.0
+}

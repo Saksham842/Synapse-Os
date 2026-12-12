@@ -1,0 +1,19 @@
+{
+  "name": "bank_reconciliation",
+  "department": "back_office",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/bank_match.py",
+    "toolbox/recheck_open_items.py"
+  ],
+  "inputs": [
+    "workspace/finance-ops/parsed/parsed_receipts.json",
+    "workspace/finance-ops/inputs/bank_feed.csv",
+    "workspace/finance-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/finance-ops/reconciled/bank_matches.json"
+  ]
+}

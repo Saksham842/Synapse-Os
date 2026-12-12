@@ -1,0 +1,20 @@
+{
+  "name": "expense_reconciler",
+  "department": "back_office",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/exact_match.py",
+    "toolbox/cost_leak_check.py"
+  ],
+  "inputs": [
+    "workspace/finance-ops/parsed/parsed_receipts.json",
+    "workspace/finance-ops/inputs/ledger_invoices.json",
+    "workspace/finance-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/finance-ops/reconciled/expense_matches.json",
+    "workspace/finance-ops/exceptions/cost_leaks.json"
+  ]
+}

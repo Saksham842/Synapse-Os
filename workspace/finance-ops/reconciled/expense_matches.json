@@ -1,0 +1,537 @@
+{
+  "matched": [
+    {
+      "record_id": "REC-001",
+      "ledger_id": "LDG-001",
+      "amount": 476.86
+    },
+    {
+      "record_id": "REC-002",
+      "ledger_id": "LDG-002",
+      "amount": 139.84
+    },
+    {
+      "record_id": "REC-003",
+      "ledger_id": "LDG-003",
+      "amount": 286.93
+    },
+    {
+      "record_id": "REC-004",
+      "ledger_id": "LDG-004",
+      "amount": 363.64
+    },
+    {
+      "record_id": "REC-005",
+      "ledger_id": "LDG-005",
+      "amount": 458.57
+    },
+    {
+      "record_id": "REC-006",
+      "ledger_id": "LDG-006",
+      "amount": 354.29
+    },
+    {
+      "record_id": "REC-007",
+      "ledger_id": "LDG-007",
+      "amount": 62.81
+    },
+    {
+      "record_id": "REC-008",
+      "ledger_id": "LDG-007",
+      "amount": 62.81
+    },
+    {
+      "record_id": "REC-009",
+      "ledger_id": "LDG-009",
+      "amount": 168.97
+    },
+    {
+      "record_id": "REC-010",
+      "ledger_id": "LDG-010",
+      "amount": 2217.05
+    },
+    {
+      "record_id": "REC-011",
+      "ledger_id": "LDG-010",
+      "amount": 2217.05
+    },
+    {
+      "record_id": "REC-012",
+      "ledger_id": "LDG-012",
+      "amount": 61.12
+    },
+    {
+      "record_id": "REC-013",
+      "ledger_id": "LDG-013",
+      "amount": 205.06
+    },
+    {
+      "record_id": "REC-014",
+      "ledger_id": "LDG-014",
+      "amount": 172.02
+    },
+    {
+      "record_id": "REC-015",
+      "ledger_id": "LDG-014",
+      "amount": 172.02
+    },
+    {
+      "record_id": "REC-016",
+      "ledger_id": "LDG-016",
+      "amount": 515.58
+    },
+    {
+      "record_id": "REC-017",
+      "ledger_id": "LDG-017",
+      "amount": 454.32
+    },
+    {
+      "record_id": "REC-018",
+      "ledger_id": "LDG-018",
+      "amount": 51.2
+    },
+    {
+      "record_id": "REC-019",
+      "ledger_id": "LDG-018",
+      "amount": 51.2
+    },
+    {
+      "record_id": "REC-020",
+      "ledger_id": "LDG-020",
+      "amount": 92.64
+    },
+    {
+      "record_id": "REC-021",
+      "ledger_id": "LDG-021",
+      "amount": 54.42
+    },
+    {
+      "record_id": "REC-022",
+      "ledger_id": "LDG-022",
+      "amount": 659.87
+    },
+    {
+      "record_id": "REC-023",
+      "ledger_id": "LDG-023",
+      "amount": 547.87
+    },
+    {
+      "record_id": "REC-024",
+      "ledger_id": "LDG-024",
+      "amount": 265.84
+    },
+    {
+      "record_id": "REC-025",
+      "ledger_id": "LDG-025",
+      "amount": 2879.41
+    },
+    {
+      "record_id": "REC-026",
+      "ledger_id": "LDG-026",
+      "amount": 380.18
+    },
+    {
+      "record_id": "REC-027",
+      "ledger_id": "LDG-027",
+      "amount": 991.52
+    },
+    {
+      "record_id": "REC-028",
+      "ledger_id": "LDG-028",
+      "amount": 49.66
+    },
+    {
+      "record_id": "REC-029",
+      "ledger_id": "LDG-029",
+      "amount": 299.88
+    },
+    {
+      "record_id": "REC-030",
+      "ledger_id": "LDG-030",
+      "amount": 133.06
+    },
+    {
+      "record_id": "REC-031",
+      "ledger_id": "LDG-031",
+      "amount": 101.98
+    },
+    {
+      "record_id": "REC-032",
+      "ledger_id": "LDG-032",
+      "amount": 72.57
+    },
+    {
+      "record_id": "REC-033",
+      "ledger_id": "LDG-033",
+      "amount": 64.23
+    },
+    {
+      "record_id": "REC-034",
+      "ledger_id": "LDG-034",
+      "amount": 51.89
+    },
+    {
+      "record_id": "REC-035",
+      "ledger_id": "LDG-034",
+      "amount": 51.89
+    },
+    {
+      "record_id": "REC-036",
+      "ledger_id": "LDG-036",
+      "amount": 416.19
+    },
+    {
+      "record_id": "REC-038",
+      "ledger_id": "LDG-038",
+      "amount": 491.42
+    },
+    {
+      "record_id": "REC-039",
+      "ledger_id": "LDG-039",
+      "amount": 2061.26
+    },
+    {
+      "record_id": "REC-040",
+      "ledger_id": "LDG-040",
+      "amount": 348.04
+    },
+    {
+      "record_id": "REC-041",
+      "ledger_id": "LDG-041",
+      "amount": 59.17
+    },
+    {
+      "record_id": "REC-042",
+      "ledger_id": "LDG-042",
+      "amount": 224.81
+    },
+    {
+      "record_id": "REC-043",
+      "ledger_id": "LDG-043",
+      "amount": 449.71
+    },
+    {
+      "record_id": "REC-044",
+      "ledger_id": "LDG-044",
+      "amount": 68.07
+    },
+    {
+      "record_id": "REC-045",
+      "ledger_id": "LDG-045",
+      "amount": 533.69
+    },
+    {
+      "record_id": "REC-046",
+      "ledger_id": "LDG-046",
+      "amount": 260.6
+    },
+    {
+      "record_id": "REC-047",
+      "ledger_id": "LDG-047",
+      "amount": 162.85
+    },
+    {
+      "record_id": "REC-048",
+      "ledger_id": "LDG-048",
+      "amount": 50.05
+    },
+    {
+      "record_id": "REC-049",
+      "ledger_id": "LDG-049",
+      "amount": 137.66
+    },
+    {
+      "record_id": "REC-050",
+      "ledger_id": "LDG-050",
+      "amount": 639.23
+    },
+    {
+      "record_id": "REC-052",
+      "ledger_id": "LDG-052",
+      "amount": 286.86
+    },
+    {
+      "record_id": "REC-053",
+      "ledger_id": "LDG-053",
+      "amount": 112.16
+    },
+    {
+      "record_id": "REC-054",
+      "ledger_id": "LDG-054",
+      "amount": 613.54
+    },
+    {
+      "record_id": "REC-055",
+      "ledger_id": "LDG-055",
+      "amount": 652.65
+    },
+    {
+      "record_id": "REC-056",
+      "ledger_id": "LDG-056",
+      "amount": 147.03
+    },
+    {
+      "record_id": "REC-057",
+      "ledger_id": "LDG-057",
+      "amount": 193.94
+    },
+    {
+      "record_id": "REC-058",
+      "ledger_id": "LDG-058",
+      "amount": 63.23
+    },
+    {
+      "record_id": "REC-059",
+      "ledger_id": "LDG-059",
+      "amount": 278.04
+    },
+    {
+      "record_id": "REC-060",
+      "ledger_id": "LDG-060",
+      "amount": 68.22
+    },
+    {
+      "record_id": "REC-061",
+      "ledger_id": "LDG-061",
+      "amount": 92.79
+    },
+    {
+      "record_id": "REC-062",
+      "ledger_id": "LDG-062",
+      "amount": 444.7
+    },
+    {
+      "record_id": "REC-063",
+      "ledger_id": "LDG-063",
+      "amount": 76.04
+    },
+    {
+      "record_id": "REC-064",
+      "ledger_id": "LDG-064",
+      "amount": 63.63
+    },
+    {
+      "record_id": "REC-065",
+      "ledger_id": "LDG-065",
+      "amount": 2157.01
+    },
+    {
+      "record_id": "REC-066",
+      "ledger_id": "LDG-066",
+      "amount": 602.69
+    },
+    {
+      "record_id": "REC-067",
+      "ledger_id": "LDG-067",
+      "amount": 1041.61
+    },
+    {
+      "record_id": "REC-068",
+      "ledger_id": "LDG-068",
+      "amount": 52.61
+    },
+    {
+      "record_id": "REC-069",
+      "ledger_id": "LDG-069",
+      "amount": 420.45
+    },
+    {
+      "record_id": "REC-070",
+      "ledger_id": "LDG-070",
+      "amount": 236.07
+    },
+    {
+      "record_id": "REC-071",
+      "ledger_id": "LDG-071",
+      "amount": 337.26
+    },
+    {
+      "record_id": "REC-072",
+      "ledger_id": "LDG-072",
+      "amount": 70.07
+    },
+    {
+      "record_id": "REC-073",
+      "ledger_id": "LDG-073",
+      "amount": 583.36
+    },
+    {
+      "record_id": "REC-074",
+      "ledger_id": "LDG-074",
+      "amount": 63.77
+    },
+    {
+      "record_id": "REC-075",
+      "ledger_id": "LDG-075",
+      "amount": 319.4
+    },
+    {
+      "record_id": "REC-076",
+      "ledger_id": "LDG-076",
+      "amount": 253.63
+    },
+    {
+      "record_id": "REC-077",
+      "ledger_id": "LDG-077",
+      "amount": 557.22
+    },
+    {
+      "record_id": "REC-078",
+      "ledger_id": "LDG-077",
+      "amount": 557.22
+    },
+    {
+      "record_id": "REC-079",
+      "ledger_id": "LDG-079",
+      "amount": 2074.13
+    },
+    {
+      "record_id": "REC-080",
+      "ledger_id": "LDG-079",
+      "amount": 2074.13
+    },
+    {
+      "record_id": "REC-081",
+      "ledger_id": "LDG-081",
+      "amount": 67.35
+    },
+    {
+      "record_id": "REC-082",
+      "ledger_id": "LDG-082",
+      "amount": 220.06
+    },
+    {
+      "record_id": "REC-083",
+      "ledger_id": "LDG-083",
+      "amount": 320.58
+    },
+    {
+      "record_id": "REC-084",
+      "ledger_id": "LDG-084",
+      "amount": 409.14
+    },
+    {
+      "record_id": "REC-086",
+      "ledger_id": "LDG-086",
+      "amount": 218.34
+    },
+    {
+      "record_id": "REC-087",
+      "ledger_id": "LDG-087",
+      "amount": 289.42
+    },
+    {
+      "record_id": "REC-088",
+      "ledger_id": "LDG-087",
+      "amount": 289.42
+    },
+    {
+      "record_id": "REC-089",
+      "ledger_id": "LDG-089",
+      "amount": 324.7
+    },
+    {
+      "record_id": "REC-090",
+      "ledger_id": "LDG-090",
+      "amount": 184.27
+    },
+    {
+      "record_id": "REC-091",
+      "ledger_id": "LDG-091",
+      "amount": 492.35
+    },
+    {
+      "record_id": "REC-092",
+      "ledger_id": "LDG-092",
+      "amount": 172.37
+    },
+    {
+      "record_id": "REC-093",
+      "ledger_id": "LDG-093",
+      "amount": 468.57
+    },
+    {
+      "record_id": "REC-094",
+      "ledger_id": "LDG-094",
+      "amount": 296.31
+    },
+    {
+      "record_id": "REC-095",
+      "ledger_id": "LDG-095",
+      "amount": 230.42
+    },
+    {
+      "record_id": "REC-096",
+      "ledger_id": "LDG-096",
+      "amount": 61.27
+    },
+    {
+      "record_id": "REC-097",
+      "ledger_id": "LDG-097",
+      "amount": 91.07
+    },
+    {
+      "record_id": "REC-098",
+      "ledger_id": "LDG-098",
+      "amount": 148.17
+    },
+    {
+      "record_id": "REC-099",
+      "ledger_id": "LDG-099",
+      "amount": 667.86
+    },
+    {
+      "record_id": "REC-100",
+      "ledger_id": "LDG-100",
+      "amount": 2547.7
+    }
+  ],
+  "unmatched": [
+    {
+      "record_id": "REC-037",
+      "benchmark": "SYNTHETIC_BENCHMARK_100",
+      "vendor_raw": "UNLISTED CONTRACTOR LLC",
+      "vendor_normalized": "Unlisted Contractor Llc",
+      "vendor_verified": false,
+      "vendor_baseline": null,
+      "invoice_id_normalized": "INV-1037",
+      "date_iso": "2026-11-14",
+      "subtotal": 132.55,
+      "tax": 10.6,
+      "total": 143.15,
+      "po_ref": null,
+      "llm_cost_usd": 0.0
+    },
+    {
+      "record_id": "REC-051",
+      "benchmark": "SYNTHETIC_BENCHMARK_100",
+      "vendor_raw": "FASTCASH FUEL STOP",
+      "vendor_normalized": "Fastcash Fuel Stop",
+      "vendor_verified": false,
+      "vendor_baseline": null,
+      "invoice_id_normalized": "INV-1051",
+      "date_iso": "2026-11-27",
+      "subtotal": 132.38,
+      "tax": 10.59,
+      "total": 142.97,
+      "po_ref": null,
+      "llm_cost_usd": 0.0
+    },
+    {
+      "record_id": "REC-085",
+      "benchmark": "SYNTHETIC_BENCHMARK_100",
+      "vendor_raw": "FASTCASH FUEL STOP",
+      "vendor_normalized": "Fastcash Fuel Stop",
+      "vendor_verified": false,
+      "vendor_baseline": null,
+      "invoice_id_normalized": "INV-1085",
+      "date_iso": "2026-11-08",
+      "subtotal": 149.09,
+      "tax": 11.93,
+      "total": 161.02,
+      "po_ref": null,
+      "llm_cost_usd": 0.0
+    }
+  ],
+  "llm_cost_usd": 0.0
+}
