@@ -23,7 +23,7 @@ See: `.planning/PROJECT.md` (updated 2026-12-12)
 Phase: 4 of 4 (Stage 3 — Operator Console & Digest UI) — COMPLETE
 Plan: 1 of 1 in Stage 3
 Status: All Phase-A stages (0–3) built and verified (`18 passed` pytest + `1 passed` Playwright E2E)
-Last activity: 2026-12-12 — Built Stage 3 FastAPI (`src/api/server.py`), CLI (`src/cli.py`), Next.js Operator Console (`frontend/`), and verified with `pytest` + Playwright E2E
+Last activity: 2026-12-12 — Upgraded Stage 3 UI (`taste-skill`, `Inter` + `JetBrains Mono`, `1440x900` & `390px` Playwright verified), SSE telemetry, and `0-Login` webhook payload generator
 
 Progress: [██████████] 100%
 

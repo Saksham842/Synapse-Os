@@ -1,13 +1,24 @@
 import { expect, test } from "@playwright/test";
 
-test("Stage 3 Operator Console 2-level zoom and controls", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByText("YOU · APPROVER")).toBeVisible();
-  await expect(page.getByText("PLANNED / ILLUSTRATIVE NUMBERS").first()).toBeVisible();
+for (const vp of [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "mobile-390", width: 390, height: 844 },
+]) {
+  test(`Stage 3 Operator Console (${vp.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/");
+    await expect(page.getByText("YOU · APPROVER")).toBeVisible();
+    await expect(page.getByText("PLANNED / ILLUSTRATIVE NUMBERS").first()).toBeVisible();
+    await expect(page.getByText(/AWAITING APPROVAL:/)).toBeVisible();
 
-  await page.getByRole("button", { name: "3-PANE SWARM CONSOLE" }).click();
-  await expect(page.getByText("1. Pipeline (Immutable IDs)")).toBeVisible();
-  await expect(page.getByText("3. Live Per-Person Inspector Drawer")).toBeVisible();
-  await expect(page.getByText("Nightly Match Table (Sample)")).toBeVisible();
-  await expect(page.getByText("Context-Specific Asks (Approval Queue)")).toBeVisible();
-});
+    await page.getByRole("button", { name: "3-PANE SWARM CONSOLE" }).click();
+    await expect(page.getByText("1. Pipeline (Admin Controller)")).toBeVisible();
+    await expect(page.getByText("3. Live Per-Person Inspector Drawer")).toBeVisible();
+    await expect(page.getByText(/HANDS OFF TO:/)).toBeVisible();
+    await expect(page.getByText(/TOOLS IN USE:/)).toBeVisible();
+    await expect(page.getByText("STEP USD COST: $0.00 (deterministic toolbox/)")).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
+}

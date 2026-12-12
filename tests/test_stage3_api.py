@@ -43,6 +43,11 @@ def test_console_digest_pause_and_zero_login_card() -> None:
     assert card.status_code == 200
     assert "0-Login Approval Card" in card.text or "already resolved" in card.text
 
+    wh = client.get("/api/approval/1/webhook-payload")
+    assert wh.status_code in (200, 404)
+    if wh.status_code == 200:
+        assert "slack_block_kit" in wh.json() and "email_html" in wh.json()
+
 
 def test_cli_morning_digest(capsys) -> None:
     cli_main(["status", "--morning"])

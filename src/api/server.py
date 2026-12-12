@@ -9,7 +9,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 from src.db import init_db
@@ -150,9 +150,27 @@ def get_console() -> dict:
             "paused": pb in _PAUSED_PLAYBOOKS,
             "reputation_ema": reps[pb],
             "cost_usd": 0.0,
+            "hands_off_to": (
+                "expense_reconciler" if pb == "receipt_scanner"
+                else "bank_reconciliation" if pb == "expense_reconciler"
+                else "approval_queue (human-assisted)"
+            ),
+            "tools_in_use": (
+                ["parse_normalize.py", "verify_done_means.py"] if pb == "receipt_scanner"
+                else ["exact_match.py", "cost_leak_check.py"] if pb == "expense_reconciler"
+                else ["bank_match.py", "recheck_open_items.py"]
+            ),
+            "stats_3": {
+                "processed": len(parsed),
+                "matched": len(expense) if pb != "bank_reconciliation" else len(bank),
+                "flagged": len(pending),
+            },
         }
         for pb in PERSONA_MAP
     ]
+
+    total_recs = len(parsed)
+    matched_pct = round((len(bank) / total_recs) * 100.0, 1) if total_recs else 0.0
 
     return {
         "connected_tools": ["QuickBooks", "Stripe", "Plaid"],
@@ -160,6 +178,12 @@ def get_console() -> dict:
         "pipeline": pipeline,
         "file_tree": file_tree,
         "nightly_match": nightly_match,
+        "nightly_kpi": {
+            "total": total_recs,
+            "matched": len(bank),
+            "open_exceptions": len(pending),
+            "matched_pct": matched_pct,
+        },
         "asks": pending,
     }
 
@@ -217,6 +241,38 @@ def api_message(body: MessagePayload) -> dict:
     diff_file = diffs_dir / f"msg_{body.playbook_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.patch"
     diff_file.write_text(diff_text, encoding="utf-8")
     return {"status": "diff_proposed", "playbook_id": body.playbook_id, "diff_path": str(diff_file)}
+
+
+@app.get("/api/telemetry/stream")
+def telemetry_stream() -> StreamingResponse:
+    def _gen():
+        d = build_digest()
+        payload = json.dumps({"event": "telemetry_snapshot", "awaiting_approval": d["what_needs_your_yes"], "usd_saved": d["usd_saved_vs_baseline"]})
+        yield f"data: {payload}\n\n"
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
+
+
+@app.get("/api/approval/{item_id}/webhook-payload")
+def get_webhook_payload(item_id: int) -> dict:
+    conn = init_db(DEFAULT_DB)
+    rows = [r for r in list_pending(conn) if r["id"] == item_id]
+    conn.close()
+    if not rows:
+        raise HTTPException(status_code=404, detail="Pending approval item not found")
+    r = rows[0]
+    approve_url = f"http://127.0.0.1:8000/approve/{r['id']}"
+    return {
+        "item_id": r["id"],
+        "slack_block_kit": {
+            "text": f"Approval Required: {r['record_id']} ({r['severity']})",
+            "blocks": [
+                {"type": "section", "text": {"type": "mrkdwn", "text": f"*{r['record_id']}* · `{r['severity']}` · tags: `{r['defect_tags']}`"}},
+                {"type": "actions", "elements": [{"type": "button", "text": {"type": "plain_text", "text": "Open 0-Login Card"}, "url": approve_url}]},
+            ],
+        },
+        "email_html": f"<p><strong>{r['record_id']}</strong> ({r['severity']}) — {r['defect_tags']}. <a href='{approve_url}'>Review &amp; Approve</a></p>",
+    }
 
 
 @app.get("/approve/{item_id}", response_class=HTMLResponse)
