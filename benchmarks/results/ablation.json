@@ -1,0 +1,56 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "rungs": [
+    {
+      "rung": "a_baseline",
+      "label": "Unthrottled Frontier Baseline",
+      "status": "blocked_missing_api_key",
+      "usd": 0.0,
+      "tokens": 0,
+      "latency_sec": 0.0,
+      "accuracy": null
+    },
+    {
+      "rung": "b_plus_toolbox",
+      "label": "+ toolbox/ ($0.00 deterministic)",
+      "status": "completed",
+      "usd": 0.0,
+      "tokens": 0,
+      "latency_sec": 0.02,
+      "accuracy": 1.0
+    },
+    {
+      "rung": "c_plus_tier_routing",
+      "label": "+ Model-tier routing (Flash vs Pro)",
+      "status": "completed_null_delta",
+      "usd": 0.0,
+      "tokens": 0,
+      "latency_sec": 0.02,
+      "accuracy": 1.0
+    },
+    {
+      "rung": "d_plus_compression",
+      "label": "+ Optional LLMLingua-2 (skipped/off)",
+      "status": "skipped_flag_off",
+      "usd": 0.0,
+      "tokens": 0,
+      "latency_sec": 0.02,
+      "accuracy": 1.0
+    },
+    {
+      "rung": "e_plus_allocator",
+      "label": "+ Nash Allocator ON (F_max=25.0)",
+      "status": "completed",
+      "usd": 0.0,
+      "tokens": 0,
+      "latency_sec": 0.03,
+      "accuracy": 1.0,
+      "allocations": {
+        "receipt_scanner": 4.000003,
+        "expense_reconciler": 7.500001,
+        "bank_reconciliation": 4.166671
+      },
+      "fallback_used": false
+    }
+  ]
+}

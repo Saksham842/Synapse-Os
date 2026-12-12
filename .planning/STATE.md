@@ -3,10 +3,10 @@ gsd_state_version: '1.0'
 status: in_progress
 progress:
   total_phases: 4
-  completed_phases: 2
-  total_plans: 2
-  completed_plans: 2
-  percent: 50
+  completed_phases: 3
+  total_plans: 3
+  completed_plans: 3
+  percent: 75
 ---
 
 # Project State
@@ -16,21 +16,21 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation
+**Current focus:** Phase 4: Stage 3 — Operator Console & Digest UI (preceded by `untangle-codebase` pass)
 
 ## Current Position
 
-Phase: 2 of 4 (Stage 1 — Minimal Wedge & Baseline) — COMPLETE (live LLM baseline pending `GEMINI_API_KEY`)
-Plan: 1 of 1 in Stage 1
-Status: Stage 1 code & deterministic verification complete; ready for Stage 2 (and live baseline once `GEMINI_API_KEY` is set)
-Last activity: 2026-12-12 — Built `expense_reconciler/`, `bank_reconciliation/`, `scripts/doctor.py`, `src/queen/back_office.py`, `src/queue/cli_queue.py`, `benchmarks/run_baseline.py`; `pytest -v` (10 passed)
+Phase: 3 of 4 (Stage 2 — Control Plane, Stability Retest & Ablation) — COMPLETE
+Plan: 1 of 1 in Stage 2
+Status: Stage 2 complete; `15 passed` in `pytest -v`
+Last activity: 2026-12-12 — Built `allocator.py`, `trust.py`, `federation.py` (30s nonce cache), `stability_lab.py` (honest `FAIL` at `K=8.0`), and `run_ablation.py`
 
-Progress: [█████░░░░░] 50%
+Progress: [████████░░] 75%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: —
 - Total execution time: —
 
@@ -40,23 +40,26 @@ Progress: [█████░░░░░] 50%
 | --- | --- | --- | --- |
 | 1. Stage 0 | 1 | — | — |
 | 2. Stage 1 | 1 | — | — |
+| 3. Stage 2 | 1 | — | — |
 
 ## Accumulated Context
 
 ### Decisions
 
-- Installed ECC minimal profile into `.agents/` (build-time only; excluded from `pytest` via `pytest.ini`).
-- Built Stage 1 strictly without Stage 3 UI (`src/queue/cli_queue.py` CLI queue + unified `PLAYBOOK.md` diff patches).
-- `benchmarks/run_baseline.py` recorded `status: blocked_missing_api_key` in `benchmarks/results/baseline.json` (no fabricated metrics).
+- CVXPY Nash Bargaining Allocator (`src/subsystems/allocator.py`) uses `CLARABEL`/`SCS` with equal-split fallback when `sum(f_min) > F_max`.
+- Federation (`src/subsystems/federation.py`) enforces 30s stale-timestamp rejection and 30s TTL `NonceCache`.
+- Stability Lab retest (`benchmarks/results/stability_retest.json`) honestly reported `PASS` at `K=0.5, 3.0` and `FAIL` at `K=8.0` (`tail_spread=0.103313`).
+- Ablation (`benchmarks/results/ablation_report.md`) reported `1.0000` accuracy at `$0.00` from `toolbox/`, null delta for tier routing, skipped compression, and `blocked_missing_api_key` for rung `(a)`.
 
 ### Pending Todos
 
-- Set `GEMINI_API_KEY` in `.env` and re-run `python -m benchmarks.run_baseline` to lock live frontier baseline USD/tokens/latency/accuracy.
-- Phase 3 (Stage 2): Allocator, Trust EMA, Federation nonce cache, Stability Lab retest, and 5-step ablation.
+- Run one-pass `untangle-codebase` cleanup on a clean git branch between Stage 2 and Stage 3 (`docs/UNTANGLE-LOG.md`).
+- Phase 4 (Stage 3): Next.js + Tailwind + shadcn/ui Operator Console, 2-level zoom Map, Inspector Drawer, `0-Login` cards, 7:00 AM Digest, `synapse status --morning`, and Monday Executive Brief.
 
 ### Blockers/Concerns
 
-- `GEMINI_API_KEY` not set in environment; live LLM baseline run is blocked until provided.
+- `K = 8.0` in Stability Lab still oscillates (`tail_spread = 0.103313 > 0.05`) under `F_max = 55` vs `152` demand.
+- `GEMINI_API_KEY` remains unset for rung `(a)` live frontier baseline.
 
 ## Deferred Items
 
@@ -66,6 +69,6 @@ Progress: [█████░░░░░] 50%
 
 ## Session Continuity
 
-Last session: 2026-12-12 22:00
-Stopped at: Completed Phase-A Stage 1 (10/10 pytest passing; baseline harness ready for GEMINI_API_KEY)
+Last session: 2026-12-12 22:05
+Stopped at: Completed Phase-A Stage 2 (15/15 pytest passing)
 Resume file: None
