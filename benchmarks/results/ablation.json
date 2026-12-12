@@ -1,49 +1,55 @@
 {
   "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "limit": null,
   "rungs": [
     {
       "rung": "a_baseline",
-      "label": "Unthrottled Frontier Baseline",
-      "status": "blocked_missing_api_key",
-      "usd": 0.0,
-      "tokens": 0,
-      "latency_sec": 0.0,
-      "accuracy": null
+      "label": "Unthrottled Largest Groq Baseline (openai/gpt-oss-120b)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.017911,
+      "cost_label": "list-price estimate",
+      "tokens": 48951,
+      "latency_sec": 316.691,
+      "accuracy": 0.83
     },
     {
       "rung": "b_plus_toolbox",
       "label": "+ toolbox/ ($0.00 deterministic)",
       "status": "completed",
-      "usd": 0.0,
+      "cost_usd_list_price_estimate": 0.0,
+      "cost_label": "list-price estimate",
       "tokens": 0,
-      "latency_sec": 0.02,
+      "latency_sec": 0.0379,
       "accuracy": 1.0
     },
     {
       "rung": "c_plus_tier_routing",
-      "label": "+ Model-tier routing (Flash vs Pro)",
+      "label": "+ Model-tier routing (CHEAP_MODEL vs FRONTIER_MODEL)",
       "status": "completed_null_delta",
-      "usd": 0.0,
+      "cost_usd_list_price_estimate": 0.0,
+      "cost_label": "list-price estimate",
       "tokens": 0,
-      "latency_sec": 0.02,
+      "latency_sec": 0.0379,
       "accuracy": 1.0
     },
     {
       "rung": "d_plus_compression",
       "label": "+ Optional LLMLingua-2 (skipped/off)",
       "status": "skipped_flag_off",
-      "usd": 0.0,
+      "cost_usd_list_price_estimate": 0.0,
+      "cost_label": "list-price estimate",
       "tokens": 0,
-      "latency_sec": 0.02,
+      "latency_sec": 0.0379,
       "accuracy": 1.0
     },
     {
       "rung": "e_plus_allocator",
       "label": "+ Nash Allocator ON (F_max=25.0)",
       "status": "completed",
-      "usd": 0.0,
+      "cost_usd_list_price_estimate": 0.0,
+      "cost_label": "list-price estimate",
       "tokens": 0,
-      "latency_sec": 0.03,
+      "latency_sec": 0.0661,
       "accuracy": 1.0,
       "allocations": {
         "receipt_scanner": 4.000003,

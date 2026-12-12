@@ -122,7 +122,7 @@ export default function OperatorConsolePage() {
       body: JSON.stringify({ reason }),
     });
     if (res.ok) {
-      setStatusNotice(`Item #${id} ${action}d`);
+      setStatusNotice(`Item #${id} ${action === "approve" ? "approved" : "rejected"}`);
       await loadAll();
     }
   }

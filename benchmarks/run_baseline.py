@@ -1,4 +1,4 @@
-"""Stage 1 Unthrottled Frontier Baseline Harness on SYNTHETIC_BENCHMARK_100."""
+"""Stage 1 Unthrottled Largest-Groq-Model Baseline Harness on SYNTHETIC_BENCHMARK_100."""
 
 from __future__ import annotations
 
@@ -11,12 +11,12 @@ import urllib.request
 from pathlib import Path
 
 from src.db import init_db
+from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE
 
-DEFAULT_FRONTIER_MODEL = "gemini-3.1-pro-preview"
-DEFAULT_CHEAP_MODEL = "gemini-3-flash-preview"
+GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions"
 
 
-def _load_env_file(env_path: Path = Path(".env")) -> None:
+def load_env_file(env_path: Path = Path(".env")) -> None:
     if not env_path.exists():
         return
     for line in env_path.read_text(encoding="utf-8").splitlines():
@@ -27,58 +27,106 @@ def _load_env_file(env_path: Path = Path(".env")) -> None:
         os.environ.setdefault(k.strip(), v.strip())
 
 
+def _require_env(name: str) -> str:
+    val = os.getenv(name, "").strip()
+    if not val:
+        raise ValueError(f"Required env var {name} is missing in .env / environment")
+    return val
+
+
 def evaluate_predictions(preds: dict[str, bool], ground_truth_records: list[dict]) -> dict:
     total = len(ground_truth_records)
     correct = sum(1 for r in ground_truth_records if preds.get(r["record_id"]) == r["is_exception"])
     return {"total": total, "correct": correct, "accuracy": round(correct / total, 4) if total else 0.0}
 
 
-def _call_gemini_frontier(model: str, api_key: str, prompt: str) -> tuple[bool, int, int]:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+def call_groq_chat(
+    model: str,
+    api_key: str,
+    prompt: str,
+    min_delay_ms: int = 250,
+    max_retries: int = 5,
+) -> tuple[bool, int, int]:
     body = json.dumps(
         {
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.0, "responseMimeType": "application/json"},
+            "model": model,
+            "temperature": 0.0,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "user", "content": prompt}],
         }
     ).encode("utf-8")
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        data = json.loads(resp.read().decode("utf-8"))
-    usage = data.get("usageMetadata", {})
-    tok_in = int(usage.get("promptTokenCount", 0))
-    tok_out = int(usage.get("candidatesTokenCount", 0))
-    text = data["candidates"][0]["content"]["parts"][0]["text"]
-    parsed = json.loads(text)
-    return bool(parsed.get("is_exception", False)), tok_in, tok_out
+
+    backoff = 1.0
+    for attempt in range(max_retries + 1):
+        req = urllib.request.Request(
+            GROQ_CHAT_URL,
+            data=body,
+            headers={
+                "Content-Type": "application/json",
+                "Authorization": f"Bearer {api_key}",
+                "User-Agent": "SynapseOS/4.3",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=45) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            usage = data.get("usage", {})
+            tok_in = int(usage.get("prompt_tokens", 0))
+            tok_out = int(usage.get("completion_tokens", 0))
+            text = data["choices"][0]["message"]["content"]
+            parsed = json.loads(text)
+            if min_delay_ms > 0:
+                time.sleep(min_delay_ms / 1000.0)
+            return bool(parsed.get("is_exception", False)), tok_in, tok_out
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429 and attempt < max_retries:
+                time.sleep(backoff)
+                backoff *= 2.0
+                continue
+            raise
+    raise RuntimeError("Exceeded max retries on Groq 429 rate limit")
+
+
+def compute_list_price_usd(tok_in: int, tok_out: int, price_in_per_m: float, price_out_per_m: float) -> float:
+    return round((tok_in / 1_000_000) * price_in_per_m + (tok_out / 1_000_000) * price_out_per_m, 6)
 
 
 def run_baseline(
-    workspace_dir: Path = Path("workspace/finance-ops"),
+    workspace_dir: Path = DEFAULT_WORKSPACE,
     output_path: Path = Path("benchmarks/results/baseline.json"),
-    db_path: Path = Path("workspace/finance-ops/synapse.db"),
+    db_path: Path = DEFAULT_DB,
+    limit: int | None = None,
 ) -> dict:
-    _load_env_file()
-    frontier_model = os.getenv("FRONTIER_MODEL", DEFAULT_FRONTIER_MODEL)
-    cheap_model = os.getenv("CHEAP_MODEL", DEFAULT_CHEAP_MODEL)
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    load_env_file()
+    frontier_model = _require_env("FRONTIER_MODEL")
+    cheap_model = _require_env("CHEAP_MODEL")
+    price_in = float(_require_env("FRONTIER_PRICE_IN_PER_M"))
+    price_out = float(_require_env("FRONTIER_PRICE_OUT_PER_M"))
+    min_delay_ms = int(os.getenv("MIN_DELAY_MS", "250"))
+    api_key = os.getenv("GROQ_API_KEY", "").strip()
 
     receipts = json.loads((workspace_dir / "inputs" / "receipts.json").read_text(encoding="utf-8"))["records"]
     gt = json.loads((workspace_dir / "ground_truth.json").read_text(encoding="utf-8"))["records"]
+    if limit is not None:
+        receipts = receipts[:limit]
+        gt = gt[:limit]
 
     if not api_key:
         result = {
             "benchmark": "SYNTHETIC_BENCHMARK_100",
-            "mode": "unthrottled_frontier_baseline",
+            "mode": "unthrottled_largest_groq_baseline",
             "status": "blocked_missing_api_key",
             "frontier_model": frontier_model,
             "cheap_model": cheap_model,
             "total_records": len(receipts),
             "tokens_in": 0,
             "tokens_out": 0,
-            "cost_usd": 0.0,
+            "cost_usd_list_price_estimate": 0.0,
+            "cost_label": "list-price estimate",
             "wall_clock_sec": 0.0,
             "accuracy": None,
-            "note": "Set GEMINI_API_KEY in .env or environment to execute live unthrottled frontier baseline.",
+            "note": "Set GROQ_API_KEY in .env or environment to execute live baseline.",
         }
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
@@ -91,24 +139,24 @@ def run_baseline(
     for rec in receipts:
         prompt = (
             "Classify whether this receipt is a Finance-Ops exception (duplicate, >20% spike, "
-            "missing PO >= $250, tax delta, or unverified vendor). Return JSON {\"is_exception\": bool}.\n"
+            "missing PO >= $250, tax rounding delta > $0.02, or unverified vendor). "
+            'Return JSON {"is_exception": bool}.\n'
             f"Record: {json.dumps(rec)}"
         )
-        is_exc, tok_in, tok_out = _call_gemini_frontier(frontier_model, api_key, prompt)
+        is_exc, tok_in, tok_out = call_groq_chat(frontier_model, api_key, prompt, min_delay_ms=min_delay_ms)
         preds[rec["record_id"]] = is_exc
         total_in += tok_in
         total_out += tok_out
 
     elapsed = round(time.perf_counter() - t0, 3)
-    # Approximate frontier per-1M token pricing ($1.25/1M in, $10.00/1M out)
-    cost_usd = round((total_in / 1_000_000) * 1.25 + (total_out / 1_000_000) * 10.00, 6)
+    cost_usd = compute_list_price_usd(total_in, total_out, price_in, price_out)
     eval_res = evaluate_predictions(preds, gt)
 
     conn = init_db(db_path)
     conn.execute(
         """
         INSERT INTO agent_runs (task_id, playbook, model_used, autonomy_level, tokens_in, tokens_out, cost_usd, latency_ms)
-        VALUES ('BASELINE-100', 'unthrottled_frontier', ?, 'human-assisted', ?, ?, ?, ?)
+        VALUES ('BASELINE-GROQ', 'unthrottled_largest_groq', ?, 'human-assisted', ?, ?, ?, ?)
         """,
         (frontier_model, total_in, total_out, cost_usd, elapsed * 1000.0),
     )
@@ -117,7 +165,7 @@ def run_baseline(
 
     result = {
         "benchmark": "SYNTHETIC_BENCHMARK_100",
-        "mode": "unthrottled_frontier_baseline",
+        "mode": "unthrottled_largest_groq_baseline",
         "status": "completed",
         "frontier_model": frontier_model,
         "cheap_model": cheap_model,
@@ -126,7 +174,8 @@ def run_baseline(
         "accuracy": eval_res["accuracy"],
         "tokens_in": total_in,
         "tokens_out": total_out,
-        "cost_usd": cost_usd,
+        "cost_usd_list_price_estimate": cost_usd,
+        "cost_label": "list-price estimate",
         "wall_clock_sec": elapsed,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -136,7 +185,8 @@ def run_baseline(
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--workspace", type=Path, default=Path("workspace/finance-ops"))
+    parser.add_argument("--workspace", type=Path, default=DEFAULT_WORKSPACE)
     parser.add_argument("--output", type=Path, default=Path("benchmarks/results/baseline.json"))
+    parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args()
-    print(json.dumps(run_baseline(workspace_dir=args.workspace, output_path=args.output), indent=2))
+    print(json.dumps(run_baseline(workspace_dir=args.workspace, output_path=args.output, limit=args.limit), indent=2))

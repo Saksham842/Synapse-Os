@@ -22,3 +22,19 @@ for (const vp of [
     expect(overflow).toBe(false);
   });
 }
+
+test("Stage 3 Approval Queue Approve and Reject actions", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "3-PANE SWARM CONSOLE" }).click();
+
+  const approveBtn = page.getByRole("button", { name: "Decide > Approve" }).first();
+  await expect(approveBtn).toBeVisible();
+  await approveBtn.click();
+  await expect(page.getByText(/Item #\d+ approved/)).toBeVisible();
+
+  const rejectBtn = page.getByRole("button", { name: "Reject" }).first();
+  await expect(rejectBtn).toBeVisible();
+  await rejectBtn.click();
+  await expect(page.getByText(/Item #\d+ rejected/)).toBeVisible();
+});

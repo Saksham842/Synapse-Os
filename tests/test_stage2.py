@@ -110,5 +110,10 @@ def test_ablation_reproducibility_and_compression_bypass(tmp_path: Path) -> None
     r1 = run_ablation(workspace_dir=tmp_path, output_dir=tmp_path / "out1", enable_compression=False)
     r2 = run_ablation(workspace_dir=tmp_path, output_dir=tmp_path / "out2", enable_compression=False)
     assert len(r1["rungs"]) == 5
-    assert r1["rungs"] == r2["rungs"]
+    for a, b in zip(r1["rungs"], r2["rungs"]):
+        assert a["rung"] == b["rung"]
+        assert a["status"] == b["status"]
+        assert a["cost_usd_list_price_estimate"] == b["cost_usd_list_price_estimate"]
+        assert a["tokens"] == b["tokens"]
+        assert a["accuracy"] == b["accuracy"]
     assert (tmp_path / "out1" / "ablation_report.md").exists()

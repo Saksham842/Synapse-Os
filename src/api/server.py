@@ -70,9 +70,9 @@ def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAUL
     toolbox_usd = 0.0
     for r in ablation.get("rungs", []):
         if r.get("rung") == "a_baseline":
-            baseline_usd = float(r.get("usd", 0.0))
+            baseline_usd = float(r.get("cost_usd_list_price_estimate", r.get("usd", 0.0)))
         elif r.get("rung") == "b_plus_toolbox":
-            toolbox_usd = float(r.get("usd", 0.0))
+            toolbox_usd = float(r.get("cost_usd_list_price_estimate", r.get("usd", 0.0)))
 
     return {
         "digest_time": "07:00 AM",
