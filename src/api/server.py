@@ -1,0 +1,237 @@
+"""Stage 3 FastAPI Operator Console, Morning Digest, and 0-Login Approval API."""
+
+from __future__ import annotations
+
+import difflib
+import json
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel
+
+from src.db import init_db
+from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT
+from src.queue.cli_queue import approve_item, list_pending, reject_item
+from src.subsystems.trust import get_reputation, update_approval_ema
+
+app = FastAPI(title="SynapseOS v4.3 Operator Console API", version="4.3.0")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+UNWIRED_QUEENS = [
+    {"id": "sales_queen", "name": "Sales Orchestrator", "workers": 16, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+    {"id": "deals_queen", "name": "Pipeline Commander", "workers": 17, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+    {"id": "marketing_queen", "name": "Campaign Director", "workers": 16, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+    {"id": "operations_queen", "name": "Delivery Master", "workers": 13, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+    {"id": "intelligence_queen", "name": "Research Nexus", "workers": 12, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+    {"id": "customer_queen", "name": "Success Orchestrator", "workers": 10, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
+]
+
+PERSONA_MAP = {
+    "receipt_scanner": "Maya · Receipt Scanner",
+    "expense_reconciler": "Rohan · Expense Reconciler",
+    "bank_reconciliation": "Priya · Bank Reconciliation",
+}
+
+_PAUSED_PLAYBOOKS: set[str] = set()
+
+
+class DecisionPayload(BaseModel):
+    reason: str = "Approved by operator"
+
+
+class MessagePayload(BaseModel):
+    playbook_id: str
+    message: str
+
+
+class PausePayload(BaseModel):
+    playbook_id: str
+    paused: bool = True
+
+
+def _load_json(path: Path, default: dict) -> dict:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAULT_DB) -> dict:
+    conn = init_db(db_path)
+    pending = list_pending(conn)
+    conn.close()
+
+    parsed = _load_json(workspace_dir / "parsed" / "parsed_receipts.json", {"records": []})
+    expense = _load_json(workspace_dir / "reconciled" / "expense_matches.json", {"matched": []})
+    bank = _load_json(workspace_dir / "reconciled" / "bank_matches.json", {"matched": []})
+    ablation = _load_json(ROOT / "benchmarks" / "results" / "ablation.json", {"rungs": []})
+
+    baseline_usd = 0.0
+    toolbox_usd = 0.0
+    for r in ablation.get("rungs", []):
+        if r.get("rung") == "a_baseline":
+            baseline_usd = float(r.get("usd", 0.0))
+        elif r.get("rung") == "b_plus_toolbox":
+            toolbox_usd = float(r.get("usd", 0.0))
+
+    return {
+        "digest_time": "07:00 AM",
+        "benchmark_label": "SYNTHETIC_BENCHMARK_100",
+        "what_came_in": len(parsed.get("records", [])),
+        "what_went_out": {
+            "expense_matched": len(expense.get("matched", [])),
+            "bank_matched": len(bank.get("matched", [])),
+        },
+        "what_needs_your_yes": len(pending),
+        "usd_saved_vs_baseline": round(max(0.0, baseline_usd - toolbox_usd), 4),
+        "monday_executive_brief": (
+            f"Back Office processed {len(parsed.get('records', []))} records at $0.00 toolbox cost; "
+            f"{len(expense.get('matched', []))} expense matches, {len(bank.get('matched', []))} bank matches, "
+            f"{len(pending)} items awaiting human sign-off."
+        ),
+    }
+
+
+@app.get("/api/overview")
+def get_overview() -> dict:
+    conn = init_db(DEFAULT_DB)
+    pending = list_pending(conn)
+    conn.close()
+    return {
+        "approver_node": "YOU · APPROVER",
+        "awaiting_approval": len(pending),
+        "active_queen": {
+            "id": "back_office_queen",
+            "name": "Admin Controller (Back Office)",
+            "autonomy_ceiling": "human-assisted",
+            "playbooks_active": 3,
+            "awaiting_approval": len(pending),
+            "status": "LIVE",
+        },
+        "planned_queens": UNWIRED_QUEENS,
+    }
+
+
+@app.get("/api/console")
+def get_console() -> dict:
+    conn = init_db(DEFAULT_DB)
+    pending = list_pending(conn)
+    reps = {pb: get_reputation(conn, pb) for pb in PERSONA_MAP}
+    conn.close()
+
+    parsed = _load_json(DEFAULT_WORKSPACE / "parsed" / "parsed_receipts.json", {"records": []})["records"]
+    expense = _load_json(DEFAULT_WORKSPACE / "reconciled" / "expense_matches.json", {"matched": []})["matched"]
+    bank = _load_json(DEFAULT_WORKSPACE / "reconciled" / "bank_matches.json", {"matched": []})["matched"]
+
+    exp_ids = {m["record_id"] for m in expense}
+    bnk_ids = {m["record_id"] for m in bank}
+    nightly_match = [
+        {
+            "record_id": r["record_id"],
+            "vendor": r["vendor_normalized"],
+            "total": r["total"],
+            "expense_matched": r["record_id"] in exp_ids,
+            "bank_matched": r["record_id"] in bnk_ids,
+        }
+        for r in parsed[:25]
+    ]
+
+    file_tree = [
+        str(p.relative_to(DEFAULT_WORKSPACE)).replace("\\", "/")
+        for p in sorted(DEFAULT_WORKSPACE.rglob("*"))
+        if p.is_file() and p.name != ".gitkeep"
+    ]
+
+    pipeline = [
+        {
+            "playbook_id": pb,
+            "persona_name": PERSONA_MAP[pb],
+            "doing_now": "Paused by operator" if pb in _PAUSED_PLAYBOOKS else "Ready ($0.00 toolbox/)",
+            "paused": pb in _PAUSED_PLAYBOOKS,
+            "reputation_ema": reps[pb],
+            "cost_usd": 0.0,
+        }
+        for pb in PERSONA_MAP
+    ]
+
+    return {
+        "connected_tools": ["QuickBooks", "Stripe", "Plaid"],
+        "autonomy_ceiling": "human-assisted",
+        "pipeline": pipeline,
+        "file_tree": file_tree,
+        "nightly_match": nightly_match,
+        "asks": pending,
+    }
+
+
+@app.get("/api/digest")
+def get_digest() -> dict:
+    return build_digest()
+
+
+@app.post("/api/approval/{item_id}/approve")
+def api_approve(item_id: int, body: DecisionPayload) -> dict:
+    conn = init_db(DEFAULT_DB)
+    approve_item(conn, item_id, reason=body.reason)
+    new_rep = update_approval_ema(conn, "expense_reconciler", approved=1)
+    conn.close()
+    return {"status": "approved", "item_id": item_id, "reputation_ema": new_rep, "ledger_auto_writeback": False}
+
+
+@app.post("/api/approval/{item_id}/reject")
+def api_reject(item_id: int, body: DecisionPayload) -> dict:
+    conn = init_db(DEFAULT_DB)
+    diff_path = reject_item(
+        conn,
+        item_id,
+        reason=body.reason,
+        playbook_path=ROOT / "playbooks" / "back_office" / "expense_reconciler" / "PLAYBOOK.md",
+        diffs_dir=DEFAULT_WORKSPACE / "review" / "playbook_diffs",
+    )
+    new_rep = update_approval_ema(conn, "expense_reconciler", approved=0)
+    conn.close()
+    return {"status": "rejected", "item_id": item_id, "diff_path": str(diff_path), "reputation_ema": new_rep}
+
+
+@app.post("/api/queen/pause")
+def api_pause(body: PausePayload) -> dict:
+    if body.playbook_id not in PERSONA_MAP:
+        raise HTTPException(status_code=404, detail="Unknown playbook_id")
+    if body.paused:
+        _PAUSED_PLAYBOOKS.add(body.playbook_id)
+    else:
+        _PAUSED_PLAYBOOKS.discard(body.playbook_id)
+    return {"playbook_id": body.playbook_id, "paused": body.playbook_id in _PAUSED_PLAYBOOKS}
+
+
+@app.post("/api/queen/message")
+def api_message(body: MessagePayload) -> dict:
+    if body.playbook_id not in PERSONA_MAP:
+        raise HTTPException(status_code=404, detail="Unknown playbook_id")
+    pb_path = ROOT / "playbooks" / "back_office" / body.playbook_id / "PLAYBOOK.md"
+    orig = pb_path.read_text(encoding="utf-8").splitlines(keepends=True)
+    proposed = list(orig) + [f"\n- **Operator Instruction:** {body.message}\n"]
+    diff_text = "".join(difflib.unified_diff(orig, proposed, fromfile=str(pb_path), tofile=f"{pb_path} (proposed)"))
+    diffs_dir = DEFAULT_WORKSPACE / "review" / "playbook_diffs"
+    diffs_dir.mkdir(parents=True, exist_ok=True)
+    diff_file = diffs_dir / f"msg_{body.playbook_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.patch"
+    diff_file.write_text(diff_text, encoding="utf-8")
+    return {"status": "diff_proposed", "playbook_id": body.playbook_id, "diff_path": str(diff_file)}
+
+
+@app.get("/approve/{item_id}", response_class=HTMLResponse)
+def zero_login_card(item_id: int) -> str:
+    conn = init_db(DEFAULT_DB)
+    rows = [r for r in list_pending(conn) if r["id"] == item_id]
+    conn.close()
+    if not rows:
+        return f"<html><body><h2>Item #{item_id} already resolved or not found.</h2></body></html>"
+    r = rows[0]
+    return (
+        "<html><body style='font-family:sans-serif;background:#0B0D12;color:#E6EDF3;padding:24px'>"
+        f"<h2>0-Login Approval Card #{r['id']}</h2>"
+        f"<p><strong>Record:</strong> {r['record_id']} | <strong>Severity:</strong> {r['severity']}</p>"
+        f"<p><strong>Defect Tags:</strong> {r['defect_tags']} | <strong>Ceiling:</strong> {r['autonomy_ceiling'] if 'autonomy_ceiling' in r else r['autonomy_level']}</p>"
+        f"<form method='post' action='/api/approval/{r['id']}/approve'><button type='submit'>Approve</button></form>"
+        "</body></html>"
+    )

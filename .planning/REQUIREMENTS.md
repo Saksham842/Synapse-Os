@@ -26,9 +26,9 @@
 - [x] **STG2-05**: Implement `benchmarks/run_ablation.py` executing the 5-step ablation on `SYNTHETIC_BENCHMARK_100`: `(a) baseline -> (b) +toolbox/ -> (c) +tier routing -> (d) +optional LLMLingua-2 compression (strictly bypassing numbers, dates, currencies, IDs, SQL, JSON schemas) -> (e) +Allocator ON vs OFF`, reporting marginal USD, tokens, latency, and accuracy deltas.
 
 ### Stage 3 — Operator Console & Digest UI
-- [ ] **STG3-01**: Build the Next.js + Tailwind + shadcn/ui 2-level zoom Workforce Map (`Overview Map` with `YOU · APPROVER` node <-> `3-Pane Swarm Console`), marking the 6 unwired Queens explicitly as `PLANNED / ILLUSTRATIVE NUMBERS`.
-- [ ] **STG3-02**: Implement optional UI Persona Layer (toggleable, immutable Playbook IDs in audit logs), Live Per-Person Inspector Drawer (`DOING NOW`, `PAUSE`, Manager-routed `MESSAGE`), File-Touch Tree, Nightly Match table, and Context-Specific Ask cards.
-- [ ] **STG3-03**: Implement `0-Login` Slack/email approval cards, 3-part 7:00 AM Morning Digest (`1. What came in` / `2. What went out` / `3. What needs your yes` + USD saved), `synapse status --morning` CLI, and Monday Executive Brief, verified with Playwright E2E tests.
+- [x] **STG3-01**: Build the Next.js + Tailwind + shadcn/ui 2-level zoom Workforce Map (`Overview Map` with `YOU · APPROVER` node <-> `3-Pane Swarm Console`), marking the 6 unwired Queens explicitly as `PLANNED / ILLUSTRATIVE NUMBERS`.
+- [x] **STG3-02**: Implement optional UI Persona Layer (toggleable, immutable Playbook IDs in audit logs), Live Per-Person Inspector Drawer (`DOING NOW`, `PAUSE`, Manager-routed `MESSAGE`), File-Touch Tree, Nightly Match table, and Context-Specific Ask cards.
+- [x] **STG3-03**: Implement `0-Login` Slack/email approval cards, 3-part 7:00 AM Morning Digest (`1. What came in` / `2. What went out` / `3. What needs your yes` + USD saved), `synapse status --morning` CLI, and Monday Executive Brief, verified with Playwright E2E tests.
 
 ## v2 Requirements (Phase-B / Phase-C — Deferred)
 
@@ -65,9 +65,9 @@
 | STG2-03 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Complete |
 | STG2-04 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Complete |
 | STG2-05 | Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation | Complete |
-| STG3-01 | Phase 4: Stage 3 — Operator Console & Digest UI | Pending |
-| STG3-02 | Phase 4: Stage 3 — Operator Console & Digest UI | Pending |
-| STG3-03 | Phase 4: Stage 3 — Operator Console & Digest UI | Pending |
+| STG3-01 | Phase 4: Stage 3 — Operator Console & Digest UI | Complete |
+| STG3-02 | Phase 4: Stage 3 — Operator Console & Digest UI | Complete |
+| STG3-03 | Phase 4: Stage 3 — Operator Console & Digest UI | Complete |
 
 **Coverage:**
 - v1 requirements: 17 total

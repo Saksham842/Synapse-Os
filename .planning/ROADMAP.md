@@ -9,7 +9,7 @@ Phase-A executes the zero-to-one Finance-Ops Reconciliation spine across four co
 - [x] **Phase 1: Stage 0 — Skeleton & Synthetic Benchmark** (Days 1–2)
 - [x] **Phase 2: Stage 1 — Minimal Wedge & Baseline** (Days 3–7)
 - [x] **Phase 3: Stage 2 — Control Plane, Stability Retest & Ablation** (Weeks 2–3 · Days 8–21)
-- [ ] **Phase 4: Stage 3 — Operator Console & Digest UI** (Week 4)
+- [x] **Phase 4: Stage 3 — Operator Console & Digest UI** (Week 4)
 
 ## Phase Details
 
@@ -59,4 +59,4 @@ Phase-A executes the zero-to-one Finance-Ops Reconciliation spine across four co
 | 1. Stage 0 — Skeleton & Synthetic Benchmark | 1/1 | Complete | 2026-12-12 |
 | 2. Stage 1 — Minimal Wedge & Baseline | 1/1 | Complete | 2026-12-12 |
 | 3. Stage 2 — Control Plane, Stability Retest & Ablation | 1/1 | Complete | 2026-12-12 |
-| 4. Stage 3 — Operator Console & Digest UI | 0/0 | Not started | - |
+| 4. Stage 3 — Operator Console & Digest UI | 1/1 | Complete | 2026-12-12 |
