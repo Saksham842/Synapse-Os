@@ -31,6 +31,7 @@ Every coding agent working in this repository MUST treat this document as the bi
   - `parsed/` — normalized outputs from `receipt_scanner/`
   - `reconciled/` — matched outputs from `expense_reconciler/` and `bank_reconciliation/`
   - `exceptions/` — flagged anomalies and escalated items
+  - `review/checklist.md` — visible `DONE MEANS` verification log gating the Approval Queue
   - `review/playbook_diffs/` — proposed `PLAYBOOK.md` diffs awaiting human sign-off
 - **Playbook Package Structure (`playbooks/back_office/<name>/`):**
   - `PLAYBOOK.md` — structured into `GOAL`, `STEPS`, `RULES`, `DONE MEANS`
@@ -75,6 +76,11 @@ Every coding agent working in this repository MUST treat this document as the bi
   - Phase-A arbitrates real USD/token batch budgets across the 3 Back Office playbooks and concurrent batches.
   - `V_i_claimed` = playbook's normalized task value (invoice/batch dollar amount at stake).
   - `V_i_eff = R_i * V_i_claimed`.
+  - Utility & program:
+    ```text
+    U_i(f_i) = w1 * V_i_eff - w2 * f_i^2 - w3 * max(0, W_i / f_i - D_i)
+    max_f sum_i log(U_i(f_i) - d_i)  subject to  sum_i f_i <= F_max,  f_i >= f_min
+    ```
   - `f_min` feasibility rule: if `sum(f_min) > F_max`, fall back cleanly to equal split and log the infeasibility event.
 - **Phase-A Trust Layer (`src/subsystems/trust.py`):**
   - Per-playbook Approval-Rate EMA:
@@ -82,7 +88,11 @@ Every coding agent working in this repository MUST treat this document as the bi
     R(t+1) = 0.9 * R(t) + 0.1 * approved(t)
     where approved(t) in {0, 1}, R(0) = 1.0
     ```
-  - Claimed-vs.-realized priority bidding applies **only** when multiple Queens bid.
+  - Claimed-vs.-realized priority bidding applies **only** when multiple Queens bid:
+    ```text
+    accuracy_i(t) = min(claimed, actual) / max(claimed, actual)
+    R_i(t+1) = alpha * R_i(t) + (1 - alpha) * accuracy_i(t)   (alpha ≈ 0.9, R_i(0) = 1.0)
+    ```
 - **Federation Security (`src/subsystems/federation.py`):**
   - HMAC-SHA256 message verification with:
     - `30`-second stale-message rejection
