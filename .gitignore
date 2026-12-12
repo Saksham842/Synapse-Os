@@ -31,3 +31,6 @@ yarn-debug.log*
 .vscode/
 .idea/
 .DS_Store
+
+# Note: archive/ is intentionally tracked for historical reference, but MUST NOT
+# be scanned, imported, linted, or auto-run by pytest/linters/agents (see pytest.ini).
