@@ -1,0 +1,15 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "mode": "unthrottled_largest_groq_baseline",
+  "status": "completed",
+  "frontier_model": "openai/gpt-oss-120b",
+  "cheap_model": "openai/gpt-oss-20b",
+  "total_records": 100,
+  "correct": 87,
+  "accuracy": 0.87,
+  "tokens_in": 102596,
+  "tokens_out": 22932,
+  "cost_usd_list_price_estimate": 0.029149,
+  "cost_label": "list-price estimate",
+  "wall_clock_sec": 504.526
+}

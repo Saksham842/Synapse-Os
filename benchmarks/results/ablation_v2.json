@@ -1,0 +1,64 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_V2_100",
+  "escalated_count": 30,
+  "rungs": [
+    {
+      "rung": "a_baseline_fair",
+      "label": "Fair Unthrottled Largest Groq Baseline (openai/gpt-oss-120b)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.029149,
+      "cost_label": "list-price estimate",
+      "tokens": 125528,
+      "latency_sec": 504.526,
+      "accuracy": 0.87
+    },
+    {
+      "rung": "b_plus_toolbox_escalation",
+      "label": "+ toolbox/ ($0.00 on 70 rows, LLM on 30 escalated)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.009363,
+      "cost_label": "list-price estimate",
+      "tokens": 39406,
+      "latency_sec": 128.352,
+      "accuracy": 0.82
+    },
+    {
+      "rung": "c_plus_tier_routing",
+      "label": "+ Model-tier routing (openai/gpt-oss-20b vs openai/gpt-oss-120b)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.008183,
+      "cost_label": "list-price estimate",
+      "tokens": 40105,
+      "latency_sec": 101.993,
+      "accuracy": 0.82
+    },
+    {
+      "rung": "d_plus_compression",
+      "label": "+ Prose compression (12 memos compacted, bypass guarded)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.008526,
+      "cost_label": "list-price estimate",
+      "tokens": 40693,
+      "latency_sec": 97.596,
+      "accuracy": 0.82
+    },
+    {
+      "rung": "e_plus_allocator_2load",
+      "label": "+ Nash Allocator ON vs OFF (2-load contention F_max=55 vs 152)",
+      "status": "completed",
+      "cost_usd_list_price_estimate": 0.008526,
+      "cost_label": "list-price estimate",
+      "tokens": 40693,
+      "latency_sec": 97.596,
+      "accuracy": 0.82,
+      "allocator_on": {
+        "sales_queen": 20.95089,
+        "back_office_queen": 18.171001
+      },
+      "allocator_off_equal_split": {
+        "sales_queen": 27.5,
+        "back_office_queen": 27.5
+      }
+    }
+  ]
+}

@@ -56,7 +56,41 @@ def normalize_invoice_id(raw: str) -> str:
 
 def normalize_receipt(record: dict) -> dict:
     vendor_norm, is_verified, baseline = normalize_vendor(record["vendor_raw"])
-    total = normalize_currency(record.get("total_raw", record.get("total")))
+    needs_llm = False
+    undecidable_reason = None
+
+    try:
+        total = normalize_currency(record.get("total_raw", record.get("total")))
+    except ValueError as exc:
+        total = round(float(record.get("total", 0.0)), 2)
+        needs_llm = True
+        undecidable_reason = f"ocr_currency_noise: {exc}"
+
+    try:
+        inv_norm = normalize_invoice_id(record["invoice_id_raw"])
+    except ValueError as exc:
+        inv_norm = record["invoice_id_raw"]
+        needs_llm = True
+        undecidable_reason = f"ocr_invoice_noise: {exc}"
+
+    try:
+        date_iso = normalize_date(record["date_raw"])
+    except ValueError as exc:
+        date_iso = record["date_raw"]
+        needs_llm = True
+        undecidable_reason = f"ocr_date_noise: {exc}"
+
+    memo = str(record.get("memo", ""))
+    if not is_verified and any(ch.isdigit() for ch in record["vendor_raw"]):
+        needs_llm = True
+        undecidable_reason = undecidable_reason or "fuzzy_ocr_vendor"
+    elif any(k in memo.lower() for k in ("split", "partial", "smudge", "differed by", "verbal ok")):
+        needs_llm = True
+        undecidable_reason = undecidable_reason or "ambiguous_memo_or_split"
+    elif "?" in str(record.get("total_raw", "")) or "O" in str(record.get("total_raw", "")) or "l" in str(record.get("invoice_id_raw", "")):
+        needs_llm = True
+        undecidable_reason = undecidable_reason or "ocr_character_noise"
+
     return {
         "record_id": record["record_id"],
         "benchmark": record.get("benchmark"),
@@ -64,12 +98,15 @@ def normalize_receipt(record: dict) -> dict:
         "vendor_normalized": vendor_norm,
         "vendor_verified": is_verified,
         "vendor_baseline": baseline,
-        "invoice_id_normalized": normalize_invoice_id(record["invoice_id_raw"]),
-        "date_iso": normalize_date(record["date_raw"]),
+        "invoice_id_normalized": inv_norm,
+        "date_iso": date_iso,
         "subtotal": round(float(record["subtotal"]), 2),
         "tax": round(float(record["tax"]), 2),
         "total": total,
         "po_ref": record.get("po_ref"),
+        "memo": memo,
+        "needs_llm": needs_llm,
+        "undecidable_reason": undecidable_reason,
         "llm_cost_usd": 0.0,
     }
 

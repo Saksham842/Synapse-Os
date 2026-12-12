@@ -14,13 +14,15 @@ BACK_OFFICE_DEMAND = 60.0
 TOTAL_DEMAND = SALES_DEMAND + BACK_OFFICE_DEMAND  # 152.0
 
 
-def _simulate_k(k_gain: float, rounds: int = 30) -> dict:
+def _simulate_k(k_gain: float, rounds: int = 30, cap_k_eff: float | None = None) -> dict:
     r_sales = 1.0
     r_bo = 1.0
     sales_v = 10.0
     bo_v = 8.0
     contention_idx = TOTAL_DEMAND / F_MAX_OVERSUBSCRIBED
     k_eff = k_gain / contention_idx  # Contention-index damping
+    if cap_k_eff is not None:
+        k_eff = min(k_eff, cap_k_eff)
 
     trace: list[dict] = []
     for t in range(rounds):
@@ -71,6 +73,27 @@ def run_stability_retest(output_path: Path = Path("benchmarks/results/stability_
         "sales_demand": SALES_DEMAND,
         "back_office_demand": BACK_OFFICE_DEMAND,
         "total_demand": TOTAL_DEMAND,
+        "results_by_k": results_by_k,
+        "overall_verdict": "PASS" if all_pass else "FAIL",
+    }
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    return report
+
+
+def run_stability_retest_capped(
+    output_path: Path = Path("benchmarks/results/stability_retest_capped.json"),
+    cap_k_eff: float = 1.0,
+) -> dict:
+    results_by_k = {str(k): _simulate_k(k, cap_k_eff=cap_k_eff) for k in (0.5, 3.0, 8.0)}
+    all_pass = all(v["verdict"] == "PASS" for v in results_by_k.values())
+    report = {
+        "f_max": F_MAX_OVERSUBSCRIBED,
+        "sales_demand": SALES_DEMAND,
+        "back_office_demand": BACK_OFFICE_DEMAND,
+        "total_demand": TOTAL_DEMAND,
+        "cap_k_effective": cap_k_eff,
+        "scoring_rule": "PASS if max(tail_5_sales_v) - min(tail_5_sales_v) < 0.05 else FAIL",
         "results_by_k": results_by_k,
         "overall_verdict": "PASS" if all_pass else "FAIL",
     }

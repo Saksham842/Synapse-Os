@@ -92,6 +92,12 @@ def compute_list_price_usd(tok_in: int, tok_out: int, price_in_per_m: float, pri
     return round((tok_in / 1_000_000) * price_in_per_m + (tok_out / 1_000_000) * price_out_per_m, 6)
 
 
+def load_written_rules() -> str:
+    pb_rules = Path("playbooks/back_office/expense_reconciler/PLAYBOOK.md").read_text(encoding="utf-8")
+    co_rules = Path("workspace/finance-ops/company/rules.md").read_text(encoding="utf-8")
+    return f"=== PLAYBOOK RULES ===\n{pb_rules}\n\n=== COMPANY RULES ===\n{co_rules}"
+
+
 def run_baseline(
     workspace_dir: Path = DEFAULT_WORKSPACE,
     output_path: Path = Path("benchmarks/results/baseline.json"),
@@ -105,6 +111,7 @@ def run_baseline(
     price_out = float(_require_env("FRONTIER_PRICE_OUT_PER_M"))
     min_delay_ms = int(os.getenv("MIN_DELAY_MS", "250"))
     api_key = os.getenv("GROQ_API_KEY", "").strip()
+    written_rules = load_written_rules()
 
     receipts = json.loads((workspace_dir / "inputs" / "receipts.json").read_text(encoding="utf-8"))["records"]
     gt = json.loads((workspace_dir / "ground_truth.json").read_text(encoding="utf-8"))["records"]
@@ -138,8 +145,10 @@ def run_baseline(
     total_out = 0
     for rec in receipts:
         prompt = (
-            "Classify whether this receipt is a Finance-Ops exception (duplicate, >20% spike, "
-            "missing PO >= $250, tax rounding delta > $0.02, or unverified vendor). "
+            f"{written_rules}\n\n"
+            "Apply the exact written rules above to classify whether this receipt is an exception "
+            "(is_exception: true/false). Note: fuzzy/OCR vendor aliases of approved vendors without "
+            "a rule violation (like split payments under approved PO or verbal ok) are NOT exceptions. "
             'Return JSON {"is_exception": bool}.\n'
             f"Record: {json.dumps(rec)}"
         )
