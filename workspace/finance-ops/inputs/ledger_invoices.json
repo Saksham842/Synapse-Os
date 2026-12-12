@@ -1,0 +1,907 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "company": "Hartley Services & Contracting",
+  "seed": 42,
+  "records": [
+    {
+      "ledger_id": "LDG-001",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1001",
+      "invoice_date": "2026-11-07",
+      "amount": 476.86,
+      "po_ref": "PO-2026-2001",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-002",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1002",
+      "invoice_date": "2026-11-15",
+      "amount": 139.84,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-003",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1003",
+      "invoice_date": "2026-11-18",
+      "amount": 286.93,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-004",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1004",
+      "invoice_date": "2026-11-12",
+      "amount": 363.64,
+      "po_ref": "PO-2026-2004",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-005",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1005",
+      "invoice_date": "2026-11-28",
+      "amount": 458.57,
+      "po_ref": "PO-2026-2005",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-006",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1006",
+      "invoice_date": "2026-11-03",
+      "amount": 354.29,
+      "po_ref": "PO-2026-2006",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-007",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1007",
+      "invoice_date": "2026-11-09",
+      "amount": 62.81,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-008",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1008",
+      "invoice_date": "2026-11-18",
+      "amount": 62.81,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-009",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1009",
+      "invoice_date": "2026-11-06",
+      "amount": 168.97,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-010",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1010",
+      "invoice_date": "2026-11-17",
+      "amount": 2217.05,
+      "po_ref": "PO-2026-2010",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-011",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1011",
+      "invoice_date": "2026-11-27",
+      "amount": 2217.05,
+      "po_ref": "PO-2026-2010",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-012",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1012",
+      "invoice_date": "2026-11-18",
+      "amount": 61.12,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-013",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1013",
+      "invoice_date": "2026-11-04",
+      "amount": 205.06,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-014",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1014",
+      "invoice_date": "2026-11-03",
+      "amount": 172.02,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-015",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1015",
+      "invoice_date": "2026-11-22",
+      "amount": 172.02,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-016",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1016",
+      "invoice_date": "2026-11-14",
+      "amount": 515.58,
+      "po_ref": "PO-2026-2016",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-017",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1017",
+      "invoice_date": "2026-11-23",
+      "amount": 454.32,
+      "po_ref": "PO-2026-2017",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-018",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1018",
+      "invoice_date": "2026-11-15",
+      "amount": 51.2,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-019",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1019",
+      "invoice_date": "2026-11-01",
+      "amount": 51.2,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-020",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1020",
+      "invoice_date": "2026-11-23",
+      "amount": 92.64,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-021",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1021",
+      "invoice_date": "2026-11-03",
+      "amount": 54.42,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-022",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1022",
+      "invoice_date": "2026-11-18",
+      "amount": 659.87,
+      "po_ref": "PO-2026-2022",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-023",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1023",
+      "invoice_date": "2026-11-16",
+      "amount": 547.87,
+      "po_ref": "PO-2026-2023",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-024",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1024",
+      "invoice_date": "2026-11-04",
+      "amount": 265.84,
+      "po_ref": "PO-2026-2024",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-025",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1025",
+      "invoice_date": "2026-11-22",
+      "amount": 2879.41,
+      "po_ref": "PO-2026-2025",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-026",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1026",
+      "invoice_date": "2026-11-08",
+      "amount": 380.18,
+      "po_ref": "PO-2026-2026",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-027",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1027",
+      "invoice_date": "2026-11-06",
+      "amount": 991.52,
+      "po_ref": "PO-2026-2027",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-028",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1028",
+      "invoice_date": "2026-11-26",
+      "amount": 49.66,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-029",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1029",
+      "invoice_date": "2026-11-03",
+      "amount": 299.88,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-030",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1030",
+      "invoice_date": "2026-11-28",
+      "amount": 133.06,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-031",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1031",
+      "invoice_date": "2026-11-09",
+      "amount": 101.98,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-032",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1032",
+      "invoice_date": "2026-11-22",
+      "amount": 72.57,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-033",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1033",
+      "invoice_date": "2026-11-19",
+      "amount": 64.23,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-034",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1034",
+      "invoice_date": "2026-11-16",
+      "amount": 51.89,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-035",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1035",
+      "invoice_date": "2026-11-03",
+      "amount": 51.89,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-036",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1036",
+      "invoice_date": "2026-11-19",
+      "amount": 416.19,
+      "po_ref": "PO-2026-2036",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-037",
+      "vendor": "Unlisted Contractor LLC",
+      "invoice_id": "INV-1037",
+      "invoice_date": "2026-11-14",
+      "amount": 143.15,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-038",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1038",
+      "invoice_date": "2026-11-09",
+      "amount": 491.42,
+      "po_ref": "PO-2026-2038",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-039",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1039",
+      "invoice_date": "2026-11-13",
+      "amount": 2061.26,
+      "po_ref": "PO-2026-2039",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-040",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1040",
+      "invoice_date": "2026-11-25",
+      "amount": 348.04,
+      "po_ref": "PO-2026-2040",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-041",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1041",
+      "invoice_date": "2026-11-03",
+      "amount": 59.17,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-042",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1042",
+      "invoice_date": "2026-11-03",
+      "amount": 224.81,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-043",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1043",
+      "invoice_date": "2026-11-23",
+      "amount": 449.71,
+      "po_ref": "PO-2026-2043",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-044",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1044",
+      "invoice_date": "2026-11-01",
+      "amount": 68.07,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-045",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1045",
+      "invoice_date": "2026-11-09",
+      "amount": 533.69,
+      "po_ref": "PO-2026-2045",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-046",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1046",
+      "invoice_date": "2026-11-10",
+      "amount": 260.6,
+      "po_ref": "PO-2026-2046",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-047",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1047",
+      "invoice_date": "2026-11-17",
+      "amount": 162.85,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-048",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1048",
+      "invoice_date": "2026-11-14",
+      "amount": 50.05,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-049",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1049",
+      "invoice_date": "2026-11-06",
+      "amount": 137.66,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-050",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1050",
+      "invoice_date": "2026-11-04",
+      "amount": 639.23,
+      "po_ref": "PO-2026-2050",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-051",
+      "vendor": "FastCash Fuel Stop",
+      "invoice_id": "INV-1051",
+      "invoice_date": "2026-11-27",
+      "amount": 142.97,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-052",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1052",
+      "invoice_date": "2026-11-05",
+      "amount": 286.86,
+      "po_ref": "PO-2026-2052",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-053",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1053",
+      "invoice_date": "2026-11-07",
+      "amount": 112.16,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-054",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1054",
+      "invoice_date": "2026-11-20",
+      "amount": 613.54,
+      "po_ref": "PO-2026-2054",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-055",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1055",
+      "invoice_date": "2026-11-01",
+      "amount": 652.65,
+      "po_ref": "PO-2026-2055",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-056",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1056",
+      "invoice_date": "2026-11-28",
+      "amount": 147.03,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-057",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1057",
+      "invoice_date": "2026-11-13",
+      "amount": 193.94,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-058",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1058",
+      "invoice_date": "2026-11-27",
+      "amount": 63.23,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-059",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1059",
+      "invoice_date": "2026-11-09",
+      "amount": 278.04,
+      "po_ref": "PO-2026-2059",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-060",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1060",
+      "invoice_date": "2026-11-22",
+      "amount": 68.22,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-061",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1061",
+      "invoice_date": "2026-11-19",
+      "amount": 92.79,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-062",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1062",
+      "invoice_date": "2026-11-24",
+      "amount": 444.7,
+      "po_ref": "PO-2026-2062",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-063",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1063",
+      "invoice_date": "2026-11-13",
+      "amount": 76.04,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-064",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1064",
+      "invoice_date": "2026-11-17",
+      "amount": 63.63,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-065",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1065",
+      "invoice_date": "2026-11-07",
+      "amount": 2157.01,
+      "po_ref": "PO-2026-2065",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-066",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1066",
+      "invoice_date": "2026-11-20",
+      "amount": 602.69,
+      "po_ref": "PO-2026-2066",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-067",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1067",
+      "invoice_date": "2026-11-17",
+      "amount": 1041.61,
+      "po_ref": "PO-2026-2067",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-068",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1068",
+      "invoice_date": "2026-11-10",
+      "amount": 52.61,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-069",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1069",
+      "invoice_date": "2026-11-22",
+      "amount": 420.45,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-070",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1070",
+      "invoice_date": "2026-11-27",
+      "amount": 236.07,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-071",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1071",
+      "invoice_date": "2026-11-20",
+      "amount": 337.26,
+      "po_ref": "PO-2026-2071",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-072",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1072",
+      "invoice_date": "2026-11-17",
+      "amount": 70.07,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-073",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1073",
+      "invoice_date": "2026-11-22",
+      "amount": 583.36,
+      "po_ref": "PO-2026-2073",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-074",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1074",
+      "invoice_date": "2026-11-08",
+      "amount": 63.77,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-075",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1075",
+      "invoice_date": "2026-11-28",
+      "amount": 319.4,
+      "po_ref": "PO-2026-2075",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-076",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1076",
+      "invoice_date": "2026-11-07",
+      "amount": 253.63,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-077",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1077",
+      "invoice_date": "2026-11-23",
+      "amount": 557.22,
+      "po_ref": "PO-2026-2077",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-078",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1078",
+      "invoice_date": "2026-11-26",
+      "amount": 557.22,
+      "po_ref": "PO-2026-2077",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-079",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1079",
+      "invoice_date": "2026-11-15",
+      "amount": 2074.13,
+      "po_ref": "PO-2026-2079",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-080",
+      "vendor": "Valley Plumbing Supply",
+      "invoice_id": "INV-1080",
+      "invoice_date": "2026-11-11",
+      "amount": 2074.13,
+      "po_ref": "PO-2026-2079",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-081",
+      "vendor": "QuickBooks Online",
+      "invoice_id": "INV-1081",
+      "invoice_date": "2026-11-27",
+      "amount": 67.35,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-082",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1082",
+      "invoice_date": "2026-11-09",
+      "amount": 220.06,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-083",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1083",
+      "invoice_date": "2026-11-21",
+      "amount": 320.58,
+      "po_ref": "PO-2026-2083",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-084",
+      "vendor": "Chevron Commercial",
+      "invoice_id": "INV-1084",
+      "invoice_date": "2026-11-08",
+      "amount": 409.14,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-085",
+      "vendor": "FastCash Fuel Stop",
+      "invoice_id": "INV-1085",
+      "invoice_date": "2026-11-08",
+      "amount": 161.02,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-086",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1086",
+      "invoice_date": "2026-11-03",
+      "amount": 218.34,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-087",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1087",
+      "invoice_date": "2026-11-02",
+      "amount": 289.42,
+      "po_ref": "PO-2026-2087",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-088",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1088",
+      "invoice_date": "2026-11-01",
+      "amount": 289.42,
+      "po_ref": "PO-2026-2087",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-089",
+      "vendor": "Home Depot Pro",
+      "invoice_id": "INV-1089",
+      "invoice_date": "2026-11-25",
+      "amount": 324.7,
+      "po_ref": "PO-2026-2089",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-090",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1090",
+      "invoice_date": "2026-11-26",
+      "amount": 184.27,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-091",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1091",
+      "invoice_date": "2026-11-13",
+      "amount": 492.35,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-092",
+      "vendor": "Jobber",
+      "invoice_id": "INV-1092",
+      "invoice_date": "2026-11-06",
+      "amount": 172.37,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-093",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1093",
+      "invoice_date": "2026-11-13",
+      "amount": 468.57,
+      "po_ref": "PO-2026-2093",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-094",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1094",
+      "invoice_date": "2026-11-06",
+      "amount": 296.31,
+      "po_ref": "PO-2026-2094",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-095",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1095",
+      "invoice_date": "2026-11-11",
+      "amount": 230.42,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-096",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1096",
+      "invoice_date": "2026-11-27",
+      "amount": 61.27,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-097",
+      "vendor": "Shell Fleet",
+      "invoice_id": "INV-1097",
+      "invoice_date": "2026-11-12",
+      "amount": 91.07,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-098",
+      "vendor": "Apex Lumber & Supply",
+      "invoice_id": "INV-1098",
+      "invoice_date": "2026-11-07",
+      "amount": 148.17,
+      "po_ref": null,
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-099",
+      "vendor": "Metro Electrical Wholesale",
+      "invoice_id": "INV-1099",
+      "invoice_date": "2026-11-22",
+      "amount": 667.86,
+      "po_ref": "PO-2026-2099",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    },
+    {
+      "ledger_id": "LDG-100",
+      "vendor": "Sunbelt Rentals",
+      "invoice_id": "INV-1100",
+      "invoice_date": "2026-11-09",
+      "amount": 2547.7,
+      "po_ref": "PO-2026-2100",
+      "benchmark": "SYNTHETIC_BENCHMARK_100"
+    }
+  ]
+}

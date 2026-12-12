@@ -1,12 +1,12 @@
 ---
 gsd_state_version: '1.0'
-status: planning
+status: in_progress
 progress:
   total_phases: 4
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 1
+  completed_plans: 1
+  percent: 25
 ---
 
 # Project State
@@ -16,31 +16,29 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase 1: Stage 0 — Skeleton & Synthetic Benchmark
+**Current focus:** Phase 2: Stage 1 — Minimal Wedge & Baseline
 
 ## Current Position
 
-Phase: 1 of 4 (Stage 0 — Skeleton & Synthetic Benchmark)
-Plan: 0 of 0 in current phase
-Status: Ready to plan
-Last activity: 2026-12-12 — Initialized `.planning/` via `/gsd-new-project --auto`
+Phase: 1 of 4 (Stage 0 — Skeleton & Synthetic Benchmark) — COMPLETE
+Plan: 1 of 1 in Stage 0
+Status: Stage 0 complete; ready for Phase 2 (Stage 1)
+Last activity: 2026-12-12 — Built Stage 0 workspace, `SYNTHETIC_BENCHMARK_100` generator, `receipt_scanner/` `$0.00` toolbox, and `pytest -v` (4 passed)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
-- Average duration: 0 min
-- Total execution time: 0.0 hours
+- Total plans completed: 1
+- Average duration: —
+- Total execution time: —
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 | --- | --- | --- | --- |
-| - | - | - | - |
-
-*Updated after each plan completion*
+| 1. Stage 0 | 1 | — | — |
 
 ## Accumulated Context
 
@@ -48,15 +46,16 @@ Progress: [░░░░░░░░░░] 0%
 
 - Coarse 4-phase roadmap aligned to Phase-A Stages 0–3 (`AGENTS.md` §6).
 - Legacy prototype archived in `archive/legacy_prototype/` and excluded via `pytest.ini`.
-- Binding engineering contract established in `AGENTS.md` and `docs/synapseos_v4_3_master_report.md`.
+- Stage 0 implemented with zero speculative wrappers, zero Temporal/LangGraph/Supabase/Bifrost scaffolding, and zero Stage 3 UI.
+- `receipt_scanner/` deterministic `$0.00` toolbox verified (`4 passed` in `pytest -v`).
 
 ### Pending Todos
 
-None yet.
+- Phase 2 (Stage 1): `expense_reconciler/`, `bank_reconciliation/`, `scripts/doctor.py`, Back Office Queen runner, minimal Approval Queue, and unthrottled frontier baseline.
 
 ### Blockers/Concerns
 
-None yet.
+None.
 
 ## Deferred Items
 
@@ -66,6 +65,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-12 19:23
-Stopped at: Completed `/gsd-new-project --auto` initialization
+Last session: 2026-12-12 19:27
+Stopped at: Completed Phase-A Stage 0 (all 4 pytest checks passing)
 Resume file: None

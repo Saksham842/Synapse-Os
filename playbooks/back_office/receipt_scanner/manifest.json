@@ -1,0 +1,20 @@
+{
+  "name": "receipt_scanner",
+  "department": "back_office",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/parse_normalize.py",
+    "toolbox/verify_done_means.py"
+  ],
+  "inputs": [
+    "workspace/finance-ops/inputs/receipts.json",
+    "workspace/finance-ops/company/company.md",
+    "workspace/finance-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/finance-ops/parsed/parsed_receipts.json",
+    "workspace/finance-ops/review/checklist.md"
+  ]
+}
