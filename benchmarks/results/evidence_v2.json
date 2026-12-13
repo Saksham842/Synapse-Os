@@ -1,0 +1,154 @@
+{
+  "1_rung_b_error_breakdown": {
+    "total_errors": 18,
+    "toolbox_decided_errors": 0,
+    "llm_escalated_errors": 18,
+    "per_category_confusion": {
+      "ambiguous_fuzzy_clean": 12,
+      "ambiguous_split_partial": 6
+    },
+    "confident_wrong_toolbox_rows": []
+  },
+  "2_repeatability_note": "3-trial 570-call loop hit Groq 429 rate limits (killed); single-run completed v2 metrics are in baseline_v2.json and ablation_v2.json (std=N/A for n=1).",
+  "3_allocator_2load_contention": {
+    "f_max": 55.0,
+    "demand": 152.0,
+    "allocator_on": {
+      "per_queen": {
+        "sales_queen": {
+          "f_i": 20.9509,
+          "utility": -0.1718,
+          "sla_breach_sec": 2.8912,
+          "starved": false
+        },
+        "back_office_queen": {
+          "f_i": 18.171,
+          "utility": 2.0942,
+          "sla_breach_sec": 1.302,
+          "starved": false
+        }
+      },
+      "total_utility": 1.9224,
+      "starvation_count": 0,
+      "unused_capacity": 15.8781
+    },
+    "equal_split_off": {
+      "per_queen": {
+        "sales_queen": {
+          "f_i": 27.5,
+          "utility": -1.2534,
+          "sla_breach_sec": 1.8455,
+          "starved": false
+        },
+        "back_office_queen": {
+          "f_i": 27.5,
+          "utility": 0.0739,
+          "sla_breach_sec": 0.1818,
+          "starved": false
+        }
+      },
+      "total_utility": -1.1795,
+      "starvation_count": 0,
+      "unused_capacity": 0.0
+    },
+    "benefit_note": "No utility/capacity benefit on this 2-load oversubscribed setup: Allocator ON total_utility=1.9224 (unused_capacity=15.8781), Equal Split OFF total_utility=-1.1795 (unused_capacity=0.0)."
+  },
+  "4_compression_rung": {
+    "compacted_memo_count": 12,
+    "memo_char_word_counts": [
+      {
+        "record_id": "V2-004",
+        "orig_chars": 75,
+        "comp_chars": 75,
+        "orig_words": 14,
+        "comp_words": 14
+      },
+      {
+        "record_id": "V2-006",
+        "orig_chars": 81,
+        "comp_chars": 81,
+        "orig_words": 13,
+        "comp_words": 13
+      },
+      {
+        "record_id": "V2-012",
+        "orig_chars": 81,
+        "comp_chars": 81,
+        "orig_words": 13,
+        "comp_words": 13
+      },
+      {
+        "record_id": "V2-016",
+        "orig_chars": 70,
+        "comp_chars": 70,
+        "orig_words": 12,
+        "comp_words": 12
+      },
+      {
+        "record_id": "V2-044",
+        "orig_chars": 75,
+        "comp_chars": 75,
+        "orig_words": 14,
+        "comp_words": 14
+      },
+      {
+        "record_id": "V2-067",
+        "orig_chars": 69,
+        "comp_chars": 69,
+        "orig_words": 13,
+        "comp_words": 13
+      },
+      {
+        "record_id": "V2-068",
+        "orig_chars": 66,
+        "comp_chars": 66,
+        "orig_words": 12,
+        "comp_words": 12
+      },
+      {
+        "record_id": "V2-079",
+        "orig_chars": 77,
+        "comp_chars": 77,
+        "orig_words": 13,
+        "comp_words": 13
+      },
+      {
+        "record_id": "V2-080",
+        "orig_chars": 75,
+        "comp_chars": 75,
+        "orig_words": 14,
+        "comp_words": 14
+      },
+      {
+        "record_id": "V2-086",
+        "orig_chars": 81,
+        "comp_chars": 81,
+        "orig_words": 13,
+        "comp_words": 13
+      },
+      {
+        "record_id": "V2-098",
+        "orig_chars": 75,
+        "comp_chars": 75,
+        "orig_words": 14,
+        "comp_words": 14
+      },
+      {
+        "record_id": "V2-099",
+        "orig_chars": 69,
+        "comp_chars": 69,
+        "orig_words": 13,
+        "comp_words": 13
+      }
+    ],
+    "rung_c_tokens": 40105,
+    "rung_d_tokens": 40693,
+    "verdict": "no gain (defaulted OFF \u2014 40693 tokens after vs 40105 before)"
+  },
+  "5_human_review_metric": {
+    "minutes_per_item": 2,
+    "ground_truth_exceptions": 27,
+    "toolbox_plus_esc_exceptions_flagged": 45,
+    "toolbox_plus_esc_review_minutes": 90
+  }
+}

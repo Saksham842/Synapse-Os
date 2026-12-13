@@ -93,6 +93,7 @@ def run_stability_retest_capped(
         "back_office_demand": BACK_OFFICE_DEMAND,
         "total_demand": TOTAL_DEMAND,
         "cap_k_effective": cap_k_eff,
+        "note": "Bounded gain cap (k_effective <= 1.0) was added after the uncapped stability_retest.json FAIL at K=8.0.",
         "scoring_rule": "PASS if max(tail_5_sales_v) - min(tail_5_sales_v) < 0.05 else FAIL",
         "results_by_k": results_by_k,
         "overall_verdict": "PASS" if all_pass else "FAIL",

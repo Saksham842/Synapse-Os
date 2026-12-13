@@ -45,18 +45,20 @@ def call_groq_chat(
     api_key: str,
     prompt: str,
     min_delay_ms: int = 250,
-    max_retries: int = 5,
+    max_retries: int = 8,
+    seed: int | None = 42,
 ) -> tuple[bool, int, int]:
-    body = json.dumps(
-        {
-            "model": model,
-            "temperature": 0.0,
-            "response_format": {"type": "json_object"},
-            "messages": [{"role": "user", "content": prompt}],
-        }
-    ).encode("utf-8")
+    payload_dict: dict = {
+        "model": model,
+        "temperature": 0.0,
+        "response_format": {"type": "json_object"},
+        "messages": [{"role": "user", "content": prompt}],
+    }
+    if seed is not None:
+        payload_dict["seed"] = seed
+    body = json.dumps(payload_dict).encode("utf-8")
 
-    backoff = 1.0
+    backoff = 2.0
     for attempt in range(max_retries + 1):
         req = urllib.request.Request(
             GROQ_CHAT_URL,
@@ -81,8 +83,10 @@ def call_groq_chat(
             return bool(parsed.get("is_exception", False)), tok_in, tok_out
         except urllib.error.HTTPError as exc:
             if exc.code == 429 and attempt < max_retries:
-                time.sleep(backoff)
-                backoff *= 2.0
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                wait_sec = float(retry_after) if retry_after else min(backoff, 60.0)
+                time.sleep(max(wait_sec, 1.0))
+                backoff = min(backoff * 2.0, 60.0)
                 continue
             raise
     raise RuntimeError("Exceeded max retries on Groq 429 rate limit")
@@ -113,15 +117,17 @@ def run_baseline(
     api_key = os.getenv("GROQ_API_KEY", "").strip()
     written_rules = load_written_rules()
 
+    gt_payload = json.loads((workspace_dir / "ground_truth.json").read_text(encoding="utf-8"))
+    benchmark_label = gt_payload.get("benchmark", "SYNTHETIC_BENCHMARK_100")
     receipts = json.loads((workspace_dir / "inputs" / "receipts.json").read_text(encoding="utf-8"))["records"]
-    gt = json.loads((workspace_dir / "ground_truth.json").read_text(encoding="utf-8"))["records"]
+    gt = gt_payload["records"]
     if limit is not None:
         receipts = receipts[:limit]
         gt = gt[:limit]
 
     if not api_key:
         result = {
-            "benchmark": "SYNTHETIC_BENCHMARK_100",
+            "benchmark": benchmark_label,
             "mode": "unthrottled_largest_groq_baseline",
             "status": "blocked_missing_api_key",
             "frontier_model": frontier_model,
@@ -173,7 +179,7 @@ def run_baseline(
     conn.close()
 
     result = {
-        "benchmark": "SYNTHETIC_BENCHMARK_100",
+        "benchmark": benchmark_label,
         "mode": "unthrottled_largest_groq_baseline",
         "status": "completed",
         "frontier_model": frontier_model,

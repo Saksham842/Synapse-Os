@@ -1,5 +1,5 @@
 {
-  "benchmark": "SYNTHETIC_BENCHMARK_100",
+  "benchmark": "SYNTHETIC_BENCHMARK_V2_100",
   "mode": "unthrottled_largest_groq_baseline",
   "status": "completed",
   "frontier_model": "openai/gpt-oss-120b",
