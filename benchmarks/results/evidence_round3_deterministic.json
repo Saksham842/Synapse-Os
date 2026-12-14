@@ -1,0 +1,341 @@
+{
+  "3_allocator_fcfs_and_sweep": {
+    "any_dominates_equal_on_both_cost_and_lateness": false,
+    "sweep": [
+      {
+        "w2": 0.001,
+        "w3": 0.5,
+        "nash": {
+          "allocations": {
+            "sales_queen": 28.4373,
+            "back_office_queen": 24.6629
+          },
+          "cost": 1.4169,
+          "lateness": 2.168,
+          "unused_capacity": 1.8998,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 1.5125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 2.125,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.001,
+        "w3": 2.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 29.1391,
+            "back_office_queen": 25.8609
+          },
+          "cost": 1.5179,
+          "lateness": 1.9774,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 1.5125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 2.125,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.001,
+        "w3": 10.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 28.7382,
+            "back_office_queen": 26.2618
+          },
+          "cost": 1.5156,
+          "lateness": 1.986,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 1.5125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 2.125,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.01,
+        "w3": 0.5,
+        "nash": {
+          "allocations": {
+            "sales_queen": 13.2002,
+            "back_office_queen": 11.4491
+          },
+          "cost": 3.0533,
+          "lateness": 8.7102,
+          "unused_capacity": 30.3507,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 15.125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 21.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.01,
+        "w3": 2.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 20.9509,
+            "back_office_queen": 18.171
+          },
+          "cost": 7.6913,
+          "lateness": 4.1932,
+          "unused_capacity": 15.8781,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 15.125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 21.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.01,
+        "w3": 10.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 29.3414,
+            "back_office_queen": 25.6585
+          },
+          "cost": 15.1928,
+          "lateness": 1.9739,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 15.125,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 21.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.05,
+        "w3": 0.5,
+        "nash": {
+          "allocations": {
+            "sales_queen": 10.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 10.0,
+          "lateness": 11.7,
+          "unused_capacity": 35.0,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 75.625,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 106.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.05,
+        "w3": 2.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 12.2532,
+            "back_office_queen": 10.6264
+          },
+          "cost": 13.1531,
+          "lateness": 9.6546,
+          "unused_capacity": 32.1204,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 75.625,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 106.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      },
+      {
+        "w2": 0.05,
+        "w3": 10.0,
+        "nash": {
+          "allocations": {
+            "sales_queen": 20.9518,
+            "back_office_queen": 18.1713
+          },
+          "cost": 38.4588,
+          "lateness": 4.1929,
+          "unused_capacity": 15.8769,
+          "starvation": 0
+        },
+        "equal_split": {
+          "allocations": {
+            "sales_queen": 27.5,
+            "back_office_queen": 27.5
+          },
+          "cost": 75.625,
+          "lateness": 2.0273,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "fcfs_greedy": {
+          "allocations": {
+            "sales_queen": 45.0,
+            "back_office_queen": 10.0
+          },
+          "cost": 106.25,
+          "lateness": 4.5444,
+          "unused_capacity": 0.0,
+          "starvation": 0
+        },
+        "dominates_equal_both": false
+      }
+    ]
+  },
+  "5_v3_holdout_escalation_recall": {
+    "total_v3": 50,
+    "novel_noisy": 25,
+    "escalated_tp": 5,
+    "recall": 0.2,
+    "by_type": {
+      "unicode_homoglyph_vendor": 5,
+      "foreign_currency_tag": 5,
+      "ordinal_date_noise": 5,
+      "multiline_invoice_id": 5,
+      "ambiguous_credit_memo": 5
+    },
+    "missed_by_type": {
+      "unicode_homoglyph_vendor": 5,
+      "foreign_currency_tag": 5,
+      "multiline_invoice_id": 5,
+      "ambiguous_credit_memo": 5
+    }
+  }
+}

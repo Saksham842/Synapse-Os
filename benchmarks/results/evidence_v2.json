@@ -51,7 +51,7 @@
       "starvation_count": 0,
       "unused_capacity": 0.0
     },
-    "benefit_note": "No utility/capacity benefit on this 2-load oversubscribed setup: Allocator ON total_utility=1.9224 (unused_capacity=15.8781), Equal Split OFF total_utility=-1.1795 (unused_capacity=0.0)."
+    "benefit_note": "Allocator ON achieved higher total_utility (1.9224 vs -1.1795) by avoiding quadratic cost penalty, but left unused_capacity=15.8781 and had higher SLA breach."
   },
   "4_compression_rung": {
     "compacted_memo_count": 12,

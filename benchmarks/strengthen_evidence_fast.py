@@ -142,9 +142,8 @@ def main() -> None:
             "allocator_on": m_on,
             "equal_split_off": m_off,
             "benefit_note": (
-                "No utility/capacity benefit on this 2-load oversubscribed setup: "
-                f"Allocator ON total_utility={m_on['total_utility']} (unused_capacity={m_on['unused_capacity']}), "
-                f"Equal Split OFF total_utility={m_off['total_utility']} (unused_capacity={m_off['unused_capacity']})."
+                f"Allocator ON achieved higher total_utility ({m_on['total_utility']} vs {m_off['total_utility']}) "
+                f"by avoiding quadratic cost penalty, but left unused_capacity={m_on['unused_capacity']} and had higher SLA breach."
             ),
         },
         "4_compression_rung": {

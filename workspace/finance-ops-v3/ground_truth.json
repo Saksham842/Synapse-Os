@@ -1,0 +1,357 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+  "seed": 303,
+  "count": 50,
+  "records": [
+    {
+      "record_id": "V3-001",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "unicode_homoglyph_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-002",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "foreign_currency_tag",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-003",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ordinal_date_noise",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-004",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "multiline_invoice_id",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-005",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ambiguous_credit_memo",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-006",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "unicode_homoglyph_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-007",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "foreign_currency_tag",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-008",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ordinal_date_noise",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-009",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "multiline_invoice_id",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-010",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ambiguous_credit_memo",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-011",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "unicode_homoglyph_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-012",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "foreign_currency_tag",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-013",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ordinal_date_noise",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-014",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "multiline_invoice_id",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-015",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ambiguous_credit_memo",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-016",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "unicode_homoglyph_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-017",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "foreign_currency_tag",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-018",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ordinal_date_noise",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-019",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "multiline_invoice_id",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-020",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ambiguous_credit_memo",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-021",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "unicode_homoglyph_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-022",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "foreign_currency_tag",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-023",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ordinal_date_noise",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-024",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "multiline_invoice_id",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-025",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "ambiguous_credit_memo",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V3-026",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-027",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-028",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-029",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-030",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-031",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-032",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-033",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-034",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-035",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-036",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-037",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-038",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-039",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-040",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-041",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-042",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-043",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-044",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-045",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-046",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-047",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-048",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-049",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V3-050",
+      "benchmark": "SYNTHETIC_BENCHMARK_V3_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    }
+  ]
+}

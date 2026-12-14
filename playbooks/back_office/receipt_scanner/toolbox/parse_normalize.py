@@ -54,47 +54,67 @@ def normalize_invoice_id(raw: str) -> str:
     return f"INV-{match.group(1)}"
 
 
-def normalize_receipt(record: dict) -> dict:
-    vendor_norm, is_verified, baseline = normalize_vendor(record["vendor_raw"])
-    needs_llm = False
-    undecidable_reason = None
+STRICT_USD_RE = re.compile(r"^(?:USD\s+)?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$")
+STRICT_INV_RE = re.compile(r"^(?:INV|PART)[-\s]?\d+[A-Z]?(?:-\d+)?$", re.IGNORECASE)
+FOREIGN_CURRENCY_RE = re.compile(r"(\b(?:CAD|EUR|GBP|AUD|JPY|INR|CHF|MXN)\b|[€£¥₹])", re.IGNORECASE)
+CREDIT_KEYWORDS = ("credit", "refund", "reversal", "chargeback", "void")
 
+
+def normalize_receipt(record: dict) -> dict:
+    vendor_raw = str(record["vendor_raw"])
+    inv_raw = str(record["invoice_id_raw"])
+    date_raw = str(record["date_raw"])
+    total_raw = str(record.get("total_raw", record.get("total", "")))
+    memo = str(record.get("memo", ""))
+
+    vendor_norm, is_verified, baseline = normalize_vendor(vendor_raw)
+    reasons: list[str] = []
+
+    if any(ord(c) > 127 for c in vendor_raw):
+        reasons.append("non_ascii_vendor")
+    if FOREIGN_CURRENCY_RE.search(total_raw):
+        reasons.append("non_ledger_currency")
+    if any("\n" in s or "\r" in s or "\t" in s for s in (vendor_raw, inv_raw, date_raw, total_raw, memo)):
+        reasons.append("multiline_field")
+    if float(record.get("total", 0.0)) < 0 or any(k in memo.lower() for k in CREDIT_KEYWORDS):
+        reasons.append("credit_or_negative")
+
+    if not STRICT_USD_RE.match(total_raw.strip()):
+        reasons.append("strict_schema_currency")
     try:
         total = normalize_currency(record.get("total_raw", record.get("total")))
-    except ValueError as exc:
+    except ValueError:
         total = round(float(record.get("total", 0.0)), 2)
-        needs_llm = True
-        undecidable_reason = f"ocr_currency_noise: {exc}"
+        reasons.append("strict_schema_currency")
+
+    if not STRICT_INV_RE.match(inv_raw.strip()):
+        reasons.append("strict_schema_invoice_id")
+    try:
+        inv_norm = normalize_invoice_id(inv_raw)
+    except ValueError:
+        inv_norm = inv_raw
+        reasons.append("strict_schema_invoice_id")
 
     try:
-        inv_norm = normalize_invoice_id(record["invoice_id_raw"])
-    except ValueError as exc:
-        inv_norm = record["invoice_id_raw"]
-        needs_llm = True
-        undecidable_reason = f"ocr_invoice_noise: {exc}"
+        date_iso = normalize_date(date_raw)
+    except ValueError:
+        date_iso = date_raw
+        reasons.append("strict_schema_date")
 
-    try:
-        date_iso = normalize_date(record["date_raw"])
-    except ValueError as exc:
-        date_iso = record["date_raw"]
-        needs_llm = True
-        undecidable_reason = f"ocr_date_noise: {exc}"
+    if not is_verified and any(ch.isdigit() for ch in vendor_raw):
+        reasons.append("fuzzy_ocr_vendor")
+    if any(k in memo.lower() for k in ("split", "partial", "smudge", "differed by", "verbal ok")):
+        reasons.append("ambiguous_memo_or_split")
+    if "l" in inv_raw and inv_raw.lower().startswith("inv-l"):
+        reasons.append("ocr_character_noise")
 
-    memo = str(record.get("memo", ""))
-    if not is_verified and any(ch.isdigit() for ch in record["vendor_raw"]):
-        needs_llm = True
-        undecidable_reason = undecidable_reason or "fuzzy_ocr_vendor"
-    elif any(k in memo.lower() for k in ("split", "partial", "smudge", "differed by", "verbal ok")):
-        needs_llm = True
-        undecidable_reason = undecidable_reason or "ambiguous_memo_or_split"
-    elif "?" in str(record.get("total_raw", "")) or "O" in str(record.get("total_raw", "")) or "l" in str(record.get("invoice_id_raw", "")):
-        needs_llm = True
-        undecidable_reason = undecidable_reason or "ocr_character_noise"
+    needs_llm = len(reasons) > 0
+    undecidable_reason = ";".join(dict.fromkeys(reasons)) if reasons else None
 
     return {
         "record_id": record["record_id"],
         "benchmark": record.get("benchmark"),
-        "vendor_raw": record["vendor_raw"],
+        "vendor_raw": vendor_raw,
         "vendor_normalized": vendor_norm,
         "vendor_verified": is_verified,
         "vendor_baseline": baseline,

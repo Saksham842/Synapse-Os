@@ -1,0 +1,71 @@
+{
+  "3_v4_holdout": {
+    "total_records": 50,
+    "novel_noisy_records": 25,
+    "escalated_count": 20,
+    "escalation_recall_on_novel": 0.8,
+    "missed_by_noise_type": {
+      "truncated_vendor_abbrev": 5
+    },
+    "final_accuracy_on_v4": 0.7
+  },
+  "4_five_queen_heterogeneous": {
+    "f_max": 55.0,
+    "total_demand": 145.0,
+    "nash": {
+      "allocations": {
+        "sales_queen": 13.4102,
+        "deals_queen": 12.8613,
+        "marketing_queen": 11.5231,
+        "back_office_queen": 12.2053,
+        "customer_queen": 5.0
+      },
+      "cost": 6.52,
+      "lateness": 4.3316,
+      "starvation": 0,
+      "unused_capacity": 0.0
+    },
+    "equal_split": {
+      "allocations": {
+        "sales_queen": 11.0,
+        "deals_queen": 11.0,
+        "marketing_queen": 11.0,
+        "back_office_queen": 11.0,
+        "customer_queen": 11.0
+      },
+      "cost": 6.05,
+      "lateness": 5.8182,
+      "starvation": 0,
+      "unused_capacity": 0.0
+    },
+    "proportional_to_demand": {
+      "allocations": {
+        "sales_queen": 15.1724,
+        "deals_queen": 13.2759,
+        "marketing_queen": 9.4828,
+        "back_office_queen": 11.3793,
+        "customer_queen": 5.6897
+      },
+      "cost": 6.5823,
+      "lateness": 4.5455,
+      "starvation": 0,
+      "unused_capacity": 0.0
+    },
+    "fcfs_greedy": {
+      "allocations": {
+        "sales_queen": 40.0,
+        "deals_queen": 9.0,
+        "marketing_queen": 2.0,
+        "back_office_queen": 2.0,
+        "customer_queen": 2.0
+      },
+      "cost": 16.93,
+      "lateness": 30.8889,
+      "starvation": 0,
+      "unused_capacity": 0.0
+    },
+    "nash_dominates_equal_on_both": false,
+    "nash_dominates_proportional_on_both": true,
+    "nash_dominates_fcfs_on_both": true
+  }
+}
