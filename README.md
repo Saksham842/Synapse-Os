@@ -5,8 +5,48 @@
 ## LLM Provider & Cost Accounting (Phase-A)
 - **Provider:** Groq OpenAI-compatible API (`https://api.groq.com/openai/v1`) via `GROQ_API_KEY` in `.env`.
 - **Baseline Definition:** Baseline = largest Groq model configured in `.env` (`FRONTIER_MODEL`), **not** a frontier proprietary model.
-- **Cost Accounting:** Every LLM USD figure is a **list-price estimate** computed from actual token counts using `FRONTIER_PRICE_IN_PER_M` / `FRONTIER_PRICE_OUT_PER_M` and `CHEAP_PRICE_IN_PER_M` / `CHEAP_PRICE_OUT_PER_M` from `.env` (no hardcoded model names or prices).
-- **Embeddings:** Removed from Phase-A (local/deferred to Phase-B/C).
+- **Cost Accounting:** Every LLM USD figure is a **list-price estimate** computed from actual token counts using `.env` list prices (`FRONTIER_PRICE_IN_PER_M` / `FRONTIER_PRICE_OUT_PER_M`, `CHEAP_PRICE_IN_PER_M` / `CHEAP_PRICE_OUT_PER_M`).
+- **Embeddings:** Removed from Phase-A (deferred to Phase-B/C).
+
+## Programmatic Benchmark Results (from `benchmarks/results/*.json`)
+
+### 1. v2 5-Rung Ablation (`SYNTHETIC_BENCHMARK_V2_100`)
+| Rung | Status | USD (list-price estimate) | Tokens | Latency (s) | Accuracy |
+| --- | --- | --- | --- | --- | --- |
+| Fair Unthrottled Largest Groq Baseline (openai/gpt-oss-120b) | `completed` | $0.029149 | 125528 | 504.526 | 0.8700 |
+| + toolbox/ ($0.00 on 70 rows, LLM on 30 escalated) | `completed` | $0.009363 | 39406 | 128.352 | 0.8200 |
+| + Model-tier routing (openai/gpt-oss-20b vs openai/gpt-oss-120b) | `completed` | $0.008183 | 40105 | 101.993 | 0.8200 |
+| + Prose compression (12 memos compacted, bypass guarded) | `completed` | $0.008526 | 40693 | 97.596 | 0.8200 |
+| + Nash Allocator ON vs OFF (2-load contention F_max=55 vs 152) | `completed` | $0.008526 | 40693 | 97.596 | 0.8200 |
+
+### 2. Allow-List Trade-Off & v5 Hold-Out
+| Dataset | Total | Escalated | Escalation Rate | Confident-Wrong Toolbox | Escalation Recall (Novel) | Final Accuracy |
+| --- | --- | --- | --- | --- | --- | --- |
+| `v2` (30% ambiguous) | 100 | 32 | 0.32 | 0 | — | — |
+| `v4` (hold-out) | 50 | 25 | 0.5 | 0 | 1.0 | — |
+| `v5` (hold-out, unseen) | 50 | 25 | 0.5 | 0 | 1.0 | 0.9 |
+
+### 3. Stability Lab (`F_max=55.0` vs Demand `152.0`)
+| Gain | Uncapped (`stability_retest.json`) | Capped `k_eff <= 1.0` (`stability_retest_capped.json`) |
+| --- | --- | --- |
+| `K=0.5` | PASS (`spread=0.006458`) | PASS (`spread=0.006458`) |
+| `K=3.0` | PASS (`spread=0.038743`) | PASS (`spread=0.03569`) |
+| `K=8.0` | FAIL (`spread=0.103313`) | PASS (`spread=0.03569`) |
+
+### 4. Allocator 300-Instance 5-Queen Monte Carlo (`seed=2026`)
+| Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
+| --- | --- | --- | --- |
+| `nash` | 5.4039 [5.0782, 5.7297] | 7.6320 [6.8763, 8.3878] | — |
+| `equal` | 5.8163 [5.4267, 6.2058] | 8.4308 [7.6878, 9.1737] | 0.1867 |
+| `proportional` | 6.4753 [6.0372, 6.9133] | 7.9735 [7.2066, 8.7405] | 0.83 |
+| `fcfs` | 13.6078 [12.7259, 14.4897] | 46.6042 [44.9581, 48.2502] | 1.0 |
+
+## Limitations
+- **Synthetic data:** All Phase-A benchmarks (`v1`–`v5`) use generated synthetic SMB records; no external dollar-savings claims are made prior to real/pilot dataset validation.
+- **Single-run LLM metrics (`n=1`):** Live Groq baseline and ablation runs in the tables above are single runs (`n=1`); multi-trial `n=3` loops hit Groq `429` rate-limit backoff.
+- **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
+- **HMAC federation (not asymmetric):** Inter-Queen envelopes use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
+- **6 Queens planned only:** Only Back Office is wired in Phase-A; the remaining 6 Queens in the Stage 3 UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification
 
@@ -15,8 +55,8 @@ pytest -v
 python scripts/doctor.py
 python -m benchmarks.run_baseline --limit 5
 python -m benchmarks.run_baseline
-python -m benchmarks.run_ablation
+python -m benchmarks.run_ablation_v2
 python -m src.cli status --morning
 ```
 
-See [AGENTS.md](./AGENTS.md) for the binding engineering contract and [docs/synapseos_v4_3_master_report.md](./docs/synapseos_v4_3_master_report.md) for the full technical specification.
+See [AGENTS.md](./AGENTS.md) and [docs/synapseos_v4_3_master_report.md](./docs/synapseos_v4_3_master_report.md).

@@ -1,0 +1,11 @@
+{
+  "total_wrong": 14,
+  "confident_wrong_toolbox": 0,
+  "llm_errors": 14,
+  "toolbox_wrong_by_type": {},
+  "llm_wrong_by_type": {
+    "scientific_notation_amount": 5,
+    "comma_decimal_eu": 5,
+    "zero_dollar_reversal_memo": 4
+  }
+}

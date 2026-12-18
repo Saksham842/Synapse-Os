@@ -1,0 +1,107 @@
+{
+  "v2_allowlist_tradeoff": {
+    "total": 100,
+    "escalated": 32,
+    "escalation_rate": 0.32,
+    "auto_decided": 68,
+    "confident_wrong_toolbox": 0,
+    "escalation_recall_on_novel": null,
+    "missed_by_noise_type": {},
+    "final_accuracy": null
+  },
+  "v4_allowlist_tradeoff": {
+    "total": 50,
+    "escalated": 25,
+    "escalation_rate": 0.5,
+    "auto_decided": 25,
+    "confident_wrong_toolbox": 0,
+    "escalation_recall_on_novel": 1.0,
+    "missed_by_noise_type": {},
+    "final_accuracy": null
+  },
+  "v5_holdout": {
+    "total": 50,
+    "escalated": 25,
+    "escalation_rate": 0.5,
+    "auto_decided": 25,
+    "confident_wrong_toolbox": 0,
+    "escalation_recall_on_novel": 1.0,
+    "missed_by_noise_type": {},
+    "final_accuracy": 0.9
+  },
+  "allocator_300_instances": {
+    "instances": 300,
+    "seed": 2026,
+    "metrics": {
+      "nash": {
+        "cost": {
+          "mean": 5.4039,
+          "ci95": [
+            5.0782,
+            5.7297
+          ]
+        },
+        "lateness": {
+          "mean": 7.632,
+          "ci95": [
+            6.8763,
+            8.3878
+          ]
+        }
+      },
+      "equal": {
+        "cost": {
+          "mean": 5.8163,
+          "ci95": [
+            5.4267,
+            6.2058
+          ]
+        },
+        "lateness": {
+          "mean": 8.4308,
+          "ci95": [
+            7.6878,
+            9.1737
+          ]
+        }
+      },
+      "proportional": {
+        "cost": {
+          "mean": 6.4753,
+          "ci95": [
+            6.0372,
+            6.9133
+          ]
+        },
+        "lateness": {
+          "mean": 7.9735,
+          "ci95": [
+            7.2066,
+            8.7405
+          ]
+        }
+      },
+      "fcfs": {
+        "cost": {
+          "mean": 13.6078,
+          "ci95": [
+            12.7259,
+            14.4897
+          ]
+        },
+        "lateness": {
+          "mean": 46.6042,
+          "ci95": [
+            44.9581,
+            48.2502
+          ]
+        }
+      }
+    },
+    "fraction_nash_beats_both_cost_and_lateness": {
+      "equal": 0.1867,
+      "proportional": 0.83,
+      "fcfs": 1.0
+    }
+  }
+}

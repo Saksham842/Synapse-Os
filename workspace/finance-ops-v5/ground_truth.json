@@ -1,0 +1,357 @@
+{
+  "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+  "seed": 505,
+  "count": 50,
+  "records": [
+    {
+      "record_id": "V5-001",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "html_entity_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-002",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "percentage_discount_memo",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-003",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "future_postdated_invoice",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-004",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "split_currency_symbol",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-005",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "duplicate_suffix_alpha",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-006",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "html_entity_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-007",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "percentage_discount_memo",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-008",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "future_postdated_invoice",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-009",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "split_currency_symbol",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-010",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "duplicate_suffix_alpha",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-011",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "html_entity_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-012",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "percentage_discount_memo",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-013",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "future_postdated_invoice",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-014",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "split_currency_symbol",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-015",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "duplicate_suffix_alpha",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-016",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "html_entity_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-017",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "percentage_discount_memo",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-018",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "future_postdated_invoice",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-019",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "split_currency_symbol",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-020",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "duplicate_suffix_alpha",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-021",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "html_entity_vendor",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-022",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "percentage_discount_memo",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-023",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "future_postdated_invoice",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-024",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "split_currency_symbol",
+      "is_novel_noisy": true,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-025",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "duplicate_suffix_alpha",
+      "is_novel_noisy": true,
+      "is_exception": true
+    },
+    {
+      "record_id": "V5-026",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-027",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-028",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-029",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-030",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-031",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-032",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-033",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-034",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-035",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-036",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-037",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-038",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-039",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-040",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-041",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-042",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-043",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-044",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-045",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-046",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-047",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-048",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-049",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    },
+    {
+      "record_id": "V5-050",
+      "benchmark": "SYNTHETIC_BENCHMARK_V5_HOLDOUT_50",
+      "noise_type": "clean_control",
+      "is_novel_noisy": false,
+      "is_exception": false
+    }
+  ]
+}

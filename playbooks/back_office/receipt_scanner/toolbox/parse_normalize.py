@@ -55,9 +55,11 @@ def normalize_invoice_id(raw: str) -> str:
 
 
 STRICT_USD_RE = re.compile(r"^(?:USD\s+)?\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$")
-STRICT_INV_RE = re.compile(r"^(?:INV|PART)[-\s]?\d+[A-Z]?(?:-\d+)?$", re.IGNORECASE)
-FOREIGN_CURRENCY_RE = re.compile(r"(\b(?:CAD|EUR|GBP|AUD|JPY|INR|CHF|MXN)\b|[€£¥₹])", re.IGNORECASE)
-CREDIT_KEYWORDS = ("credit", "refund", "reversal", "chargeback", "void")
+STRICT_INV_RE = re.compile(r"^INV[-\s]?\d+(?:-\d+)?$", re.IGNORECASE)
+FOREIGN_CURRENCY_RE = re.compile(r"(\b(?:CAD|EUR|GBP|AUD|JPY|INR|CHF|MXN|US\$)\b|[€£¥₹])", re.IGNORECASE)
+CREDIT_KEYWORDS = ("credit", "refund", "reversal", "chargeback", "void", "discount", "%")
+POLICY_DATE_MIN = "2026-01-01"
+POLICY_DATE_MAX = "2026-12-31"
 
 
 def normalize_receipt(record: dict) -> dict:
@@ -70,8 +72,11 @@ def normalize_receipt(record: dict) -> dict:
     vendor_norm, is_verified, baseline = normalize_vendor(vendor_raw)
     reasons: list[str] = []
 
-    if any(ord(c) > 127 for c in vendor_raw):
-        reasons.append("non_ascii_vendor")
+    # Allow-list auto-decide: ONLY exact verified vendor + strict schema + policy date window + ledger currency
+    if not is_verified:
+        reasons.append("vendor_not_in_allowlist")
+    if any(ord(c) > 127 for c in vendor_raw) or "&amp;" in vendor_raw or "&lt;" in vendor_raw:
+        reasons.append("non_ascii_or_encoded_vendor")
     if FOREIGN_CURRENCY_RE.search(total_raw):
         reasons.append("non_ledger_currency")
     if any("\n" in s or "\r" in s or "\t" in s for s in (vendor_raw, inv_raw, date_raw, total_raw, memo)):
@@ -97,12 +102,12 @@ def normalize_receipt(record: dict) -> dict:
 
     try:
         date_iso = normalize_date(date_raw)
+        if not (POLICY_DATE_MIN <= date_iso <= POLICY_DATE_MAX):
+            reasons.append("date_outside_policy_window")
     except ValueError:
         date_iso = date_raw
         reasons.append("strict_schema_date")
 
-    if not is_verified and any(ch.isdigit() for ch in vendor_raw):
-        reasons.append("fuzzy_ocr_vendor")
     if any(k in memo.lower() for k in ("split", "partial", "smudge", "differed by", "verbal ok")):
         reasons.append("ambiguous_memo_or_split")
     if "l" in inv_raw and inv_raw.lower().startswith("inv-l"):

@@ -31,7 +31,20 @@ def _base_rec(**overrides) -> dict:
 def test_fail_closed_non_ascii_vendor() -> None:
     res = normalize_receipt(_base_rec(vendor_raw="Shëll Fléet"))
     assert res["needs_llm"] is True
-    assert "non_ascii_vendor" in res["undecidable_reason"]
+    assert "non_ascii_or_encoded_vendor" in res["undecidable_reason"]
+
+
+def test_allowlist_auto_decide_clean_vs_unlisted_vendor() -> None:
+    clean = normalize_receipt(_base_rec())
+    assert clean["needs_llm"] is False
+
+    unlisted = normalize_receipt(_base_rec(vendor_raw="Apx Lmb..."))
+    assert unlisted["needs_llm"] is True
+    assert "vendor_not_in_allowlist" in unlisted["undecidable_reason"]
+
+    out_of_window = normalize_receipt(_base_rec(date_raw="2027-06-15"))
+    assert out_of_window["needs_llm"] is True
+    assert "date_outside_policy_window" in out_of_window["undecidable_reason"]
 
 
 def test_fail_closed_non_ledger_currency() -> None:
