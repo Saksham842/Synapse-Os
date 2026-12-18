@@ -6,8 +6,13 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 import uuid
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from src.db import init_db
 from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ensure_toolbox_paths
