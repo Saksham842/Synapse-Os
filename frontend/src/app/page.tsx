@@ -557,74 +557,85 @@ export default function OperatorConsolePage() {
         </section>
       )}
       {tab === "office3d" && (
-        <section className="grid gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <Office3D
-              pipeline={consoleData?.pipeline ?? []}
-              selectedPlaybook={selectedPlaybook}
-              onSelectPlaybook={setSelectedPlaybook}
-              awaitingApproval={overview?.awaiting_approval ?? 0}
-              fileCount={consoleData?.file_tree?.length ?? 0}
-              matchedPct={consoleData?.nightly_kpi?.matched_pct ?? 0}
-              pctSaved={digest?.v2_savings?.pct_saved ?? 71.9}
-              personaOn={personaOn}
-            />
-          </div>
+        <section className="space-y-4">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <Office3D
+                pipeline={consoleData?.pipeline ?? []}
+                asks={consoleData?.asks ?? []}
+                selectedPlaybook={selectedPlaybook}
+                onSelectPlaybook={setSelectedPlaybook}
+                awaitingApproval={overview?.awaiting_approval ?? 0}
+                fileCount={consoleData?.file_tree?.length ?? 0}
+                totalRecords={consoleData?.nightly_kpi?.total ?? 100}
+                matchedCount={consoleData?.nightly_kpi?.matched ?? 100}
+                matchedPct={consoleData?.nightly_kpi?.matched_pct ?? 100}
+                pctSaved={digest?.v2_savings?.pct_saved ?? 71.9}
+                personaOn={personaOn}
+              />
+            </div>
 
-          <div className="space-y-4">
-            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
-              <h2 className="text-sm font-semibold">Live Per-Person Inspector Drawer</h2>
+            {/* Right-Side Slide-Over Inspector Drawer (matches video 00:11) */}
+            <div className="rounded-xl border border-slate-200 bg-white text-slate-900 p-4 space-y-3 shadow-sm">
+              <div className="text-[11px] font-mono text-slate-500">Floor &gt; Back Office &gt; {activeInspector ? (personaOn ? activeInspector.persona_name.split(" · ")[0] : activeInspector.playbook_id) : "Maya"}</div>
               {activeInspector ? (
-                <div className="space-y-2.5 text-xs">
-                  <div className="font-semibold text-sm">{personaOn ? activeInspector.persona_name : activeInspector.playbook_id}</div>
-                  <div className="font-mono text-slate-400">Playbook ID: {activeInspector.playbook_id}</div>
-                  <div>DOING NOW: <span className="text-emerald-300">{activeInspector.doing_now}</span></div>
-                  <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
-                    <div className="rounded bg-[#0B0D12] p-1.5">IN: {activeInspector.stats_3.processed}</div>
-                    <div className="rounded bg-[#0B0D12] p-1.5">OK: {activeInspector.stats_3.matched}</div>
-                    <div className="rounded bg-[#0B0D12] p-1.5">ASK: {activeInspector.stats_3.flagged}</div>
+                <div className="space-y-3 text-xs">
+                  <div className="flex items-center justify-between">
+                    <div className="font-bold text-base">{personaOn ? activeInspector.persona_name : activeInspector.playbook_id}</div>
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      {activeInspector.paused ? "Paused" : "Working"}
+                    </span>
                   </div>
-                  <div className="font-mono text-[11px] text-slate-300">HANDS OFF TO: {activeInspector.hands_off_to}</div>
-                  <div className="font-mono text-[11px] text-slate-300">TOOLS IN USE: {activeInspector.tools_in_use.join(", ")}</div>
-                  <button
-                    onClick={() => togglePause(activeInspector.playbook_id, activeInspector.paused)}
-                    className="rounded bg-amber-600 hover:bg-amber-500 px-3 py-1 font-medium text-white"
-                  >
-                    {activeInspector.paused ? "RESUME" : "PAUSE"}
-                  </button>
-                  <div className="space-y-1.5 pt-2 border-t border-slate-800">
-                    <label className="block text-slate-400">Manager-routed MESSAGE</label>
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                    <div className="text-[10px] font-mono text-slate-500">DOING NOW</div>
+                    <div className="font-medium text-slate-800 mt-0.5">{activeInspector.doing_now}</div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
+                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">PROCESSED</div><div className="font-bold text-sm">{activeInspector.stats_3.processed}</div></div>
+                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">MATCHED</div><div className="font-bold text-sm text-emerald-600">{activeInspector.stats_3.matched}</div></div>
+                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">FLAGGED</div><div className="font-bold text-sm text-amber-600">{activeInspector.stats_3.flagged}</div></div>
+                  </div>
+                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
+                    <div className="text-[10px] font-mono text-slate-500 mb-1">ACTIVITY, LAST 30 MINUTES</div>
+                    <svg viewBox="0 0 200 36" className="w-full h-9">
+                      <polyline fill="none" stroke="#2563EB" strokeWidth="2" points="0,28 30,22 60,25 90,14 120,18 150,8 180,12 200,6" />
+                    </svg>
+                  </div>
+                  <div className="font-mono text-[11px] text-slate-600">HANDS OFF TO: <span className="text-slate-900 font-semibold">{activeInspector.hands_off_to}</span></div>
+                  <div className="font-mono text-[11px] text-slate-600">TOOLS IN USE: <span className="text-slate-900">{activeInspector.tools_in_use.join(", ")}</span></div>
+                  <div className="space-y-1.5 pt-2 border-t border-slate-200">
+                    <label className="block text-[11px] font-medium text-slate-600">MESSAGE {personaOn ? activeInspector.persona_name.split(" · ")[0].toUpperCase() : activeInspector.playbook_id}</label>
                     <input
                       value={messageText}
                       onChange={(e) => setMessageText(e.target.value)}
-                      placeholder="e.g., Flag Fuel Card spikes > 15%"
-                      className="w-full rounded border border-slate-700 bg-[#0B0D12] px-2.5 py-1.5 text-xs"
+                      placeholder="Propose PLAYBOOK.md rule change..."
+                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
                     />
-                    <button
-                      onClick={() => sendManagerMessage(activeInspector.playbook_id)}
-                      className="rounded bg-[#5B8DEF] hover:bg-blue-500 px-3 py-1 font-medium text-white"
-                    >
-                      Send MESSAGE
-                    </button>
+                    <div className="flex gap-2">
+                      <button onClick={() => sendManagerMessage(activeInspector.playbook_id)} className="rounded bg-blue-600 hover:bg-blue-700 px-3 py-1.5 font-medium text-white">Send</button>
+                      <button onClick={() => togglePause(activeInspector.playbook_id, activeInspector.paused)} className="rounded bg-slate-200 hover:bg-slate-300 px-3 py-1.5 font-medium text-slate-800">{activeInspector.paused ? "Resume" : "Pause"}</button>
+                    </div>
                   </div>
                 </div>
               ) : null}
             </div>
+          </div>
 
-            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-2">
-              <h3 className="text-sm font-semibold">Approval Queue</h3>
-              <div className="max-h-48 overflow-auto space-y-2">
-                {(consoleData?.asks ?? []).slice(0, 4).map((ask) => (
-                  <div key={ask.id} className="rounded border border-slate-800 bg-[#0B0D12] p-2 text-xs flex items-center justify-between gap-2">
-                    <div className="font-mono">{ask.record_id} · {ask.severity}</div>
-                    <div className="flex gap-1.5">
-                      <button onClick={() => decideAsk(ask.id, "approve")} className="rounded bg-emerald-700 px-2 py-0.5 text-white">Approve</button>
-                      <button onClick={() => decideAsk(ask.id, "reject")} className="rounded bg-rose-700 px-2 py-0.5 text-white">Reject</button>
-                    </div>
-                  </div>
-                ))}
+          {/* Bottom Horizontal Asks Strip (matches video) */}
+          <div className="flex gap-3 overflow-x-auto pb-2">
+            {(consoleData?.asks ?? []).slice(0, 5).map((ask) => (
+              <div key={ask.id} className="min-w-[270px] rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono">
+                  <span className="font-bold text-amber-600">BACK OFFICE ASKS · {ask.severity}</span>
+                  <span className="text-slate-400">#{ask.id}</span>
+                </div>
+                <div className="text-xs font-medium">{ask.record_id}: {ask.defect_tags}</div>
+                <div className="flex gap-2">
+                  <button onClick={() => decideAsk(ask.id, "approve")} className="rounded bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white">Decide &gt; Approve</button>
+                  <button onClick={() => decideAsk(ask.id, "reject")} className="rounded bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800">Reject</button>
+                </div>
               </div>
-            </div>
+            ))}
           </div>
         </section>
       )}

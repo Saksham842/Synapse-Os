@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Html, OrbitControls, PointerLockControls } from "@react-three/drei";
+import { Html, Line, OrbitControls, PointerLockControls } from "@react-three/drei";
 import * as THREE from "three";
 
 export type OfficePipelineItem = {
@@ -14,12 +14,22 @@ export type OfficePipelineItem = {
   cost_usd: number;
 };
 
+export type OfficeAskItem = {
+  id: number;
+  record_id: string;
+  severity: string;
+  defect_tags: string;
+};
+
 type Office3DProps = {
   pipeline: OfficePipelineItem[];
+  asks: OfficeAskItem[];
   selectedPlaybook: string;
   onSelectPlaybook: (id: string) => void;
   awaitingApproval: number;
   fileCount: number;
+  totalRecords: number;
+  matchedCount: number;
   matchedPct: number;
   pctSaved: number;
   personaOn: boolean;
@@ -28,16 +38,16 @@ type Office3DProps = {
 type RoomKey = "overview" | "finance" | "manager" | "vault";
 
 const ROOM_PRESETS: Record<RoomKey, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
-  overview: { pos: [0, 12, 14], target: [0, 0, 0], label: "Overview" },
-  finance: { pos: [-6, 4.5, 6.5], target: [-6, 0.8, 0], label: "Finance Room" },
-  manager: { pos: [5.5, 4.5, 2.5], target: [5.5, 0.8, -3], label: "Manager Office" },
-  vault: { pos: [5.5, 4.5, 9.5], target: [5.5, 1.0, 4], label: "Second Brain Vault" },
+  overview: { pos: [13, 11.5, 13], target: [0, 0.5, 0], label: "Overview" },
+  finance: { pos: [-2, 6, 8], target: [-4.5, 0.6, 0.5], label: "Receipt & Expense" },
+  manager: { pos: [7, 6, 3], target: [4.5, 0.8, -3], label: "Command" },
+  vault: { pos: [5, 6, 9], target: [4.5, 0.8, 3.5], label: "Shared Brain" },
 };
 
 const DESK_COORDS: Record<string, [number, number, number]> = {
-  receipt_scanner: [-8.2, 0, -2.5],
-  expense_reconciler: [-6.0, 0, 0.5],
-  bank_reconciliation: [-3.8, 0, 3.2],
+  receipt_scanner: [-6.2, 0, -2.2],
+  expense_reconciler: [-1.2, 0, 0.8],
+  bank_reconciliation: [3.2, 0, 3.2],
 };
 
 function CameraRig({
@@ -127,61 +137,100 @@ function CameraRig({
   return null;
 }
 
-function AgentDesk({
+function IsometricDesk({
   item,
   position,
   selected,
-  awaitingApproval,
+  chairColor,
+  ask,
   personaOn,
   onSelect,
 }: {
   item: OfficePipelineItem;
   position: [number, number, number];
   selected: boolean;
-  awaitingApproval: number;
+  chairColor: string;
+  ask?: OfficeAskItem;
   personaOn: boolean;
   onSelect: () => void;
 }) {
-  const ringColor = item.paused ? "#EF4444" : awaitingApproval > 0 && item.playbook_id === "expense_reconciler" ? "#F59E0B" : "#10B981";
-  const label = personaOn ? item.persona_name : item.playbook_id;
+  const shortName = personaOn ? item.persona_name.split(" · ")[0] : item.playbook_id;
+  const dotColor = item.paused ? "#EF4444" : ask ? "#F59E0B" : "#10B981";
 
   return (
     <group position={position} onClick={(e) => { e.stopPropagation(); onSelect(); }}>
-      {/* Desk */}
+      {/* Clean White Desk */}
       <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
-        <boxGeometry args={[1.8, 0.1, 1.0]} />
-        <meshStandardMaterial color={selected ? "#24324D" : "#1D2432"} />
+        <boxGeometry args={[1.9, 0.08, 1.05]} />
+        <meshStandardMaterial color={selected ? "#DBEAFE" : "#FFFFFF"} />
       </mesh>
-      {/* Monitor */}
-      <mesh position={[0, 0.85, -0.25]}>
-        <boxGeometry args={[0.9, 0.55, 0.06]} />
-        <meshStandardMaterial color="#0B0D12" emissive="#5B8DEF" emissiveIntensity={selected ? 0.5 : 0.2} />
+      {/* Desk Legs */}
+      {[[-0.85, 0.22, -0.45], [0.85, 0.22, -0.45], [-0.85, 0.22, 0.45], [0.85, 0.22, 0.45]].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <boxGeometry args={[0.06, 0.44, 0.06]} />
+          <meshStandardMaterial color="#CBD5E1" />
+        </mesh>
+      ))}
+      {/* Dual Monitors */}
+      <mesh position={[-0.35, 0.78, -0.25]} castShadow>
+        <boxGeometry args={[0.65, 0.42, 0.05]} />
+        <meshStandardMaterial color="#1E293B" emissive="#3B82F6" emissiveIntensity={0.25} />
       </mesh>
-      {/* Low-poly Avatar */}
-      <mesh position={[0, 0.85, 0.45]}>
-        <capsuleGeometry args={[0.22, 0.45, 4, 8]} />
-        <meshStandardMaterial color="#5B8DEF" />
+      <mesh position={[0.35, 0.78, -0.25]} castShadow>
+        <boxGeometry args={[0.65, 0.42, 0.05]} />
+        <meshStandardMaterial color="#1E293B" emissive="#60A5FA" emissiveIntensity={0.2} />
       </mesh>
-      {/* Live Status Ring */}
-      <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.05, 1.22, 32]} />
-        <meshBasicMaterial color={ringColor} />
+      {/* Stylized Chair & Agent */}
+      <mesh position={[0, 0.42, 0.65]} castShadow>
+        <boxGeometry args={[0.55, 0.5, 0.5]} />
+        <meshStandardMaterial color={chairColor} />
       </mesh>
-      <Html position={[0, 1.6, 0]} center distanceFactor={12}>
-        <div className="whitespace-nowrap rounded bg-[#0B0D12]/90 border border-slate-700 px-2 py-0.5 text-[10px] font-mono text-slate-200 pointer-events-none">
-          {label} · $0.00
-        </div>
+      <mesh position={[0, 0.92, 0.55]} castShadow>
+        <sphereGeometry args={[0.2, 16, 16]} />
+        <meshStandardMaterial color="#FDBA74" />
+      </mesh>
+
+      {/* Name Pill */}
+      <Html position={[0, 1.45, 0.35]} center distanceFactor={15}>
+        <button
+          onClick={onSelect}
+          className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-800 shadow-sm hover:border-blue-400"
+        >
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dotColor }} />
+          {shortName}
+        </button>
       </Html>
+
+      {/* Dark Floating Action Callout (matches video) */}
+      {ask && (
+        <Html position={[0, 2.25, -0.1]} center distanceFactor={14}>
+          <div
+            onClick={onSelect}
+            className="cursor-pointer flex items-center gap-2.5 whitespace-nowrap rounded-lg bg-[#111827] px-3 py-1.5 text-[11px] text-white shadow-lg border border-slate-700"
+          >
+            <div>
+              <div className="font-semibold">{shortName}</div>
+              <div className="text-[10px] text-slate-300">{ask.record_id}: {ask.defect_tags}</div>
+            </div>
+            <span className="rounded bg-[#2563EB] px-2 py-0.5 text-[10px] font-semibold text-white">
+              Decide &gt;
+            </span>
+          </div>
+        </Html>
+      )}
     </group>
   );
 }
 
 export default function Office3D({
   pipeline,
+  asks,
   selectedPlaybook,
   onSelectPlaybook,
   awaitingApproval,
   fileCount,
+  totalRecords,
+  matchedCount,
   matchedPct,
   pctSaved,
   personaOn,
@@ -191,22 +240,25 @@ export default function Office3D({
   const [nearDesk, setNearDesk] = useState<string | null>(null);
 
   const nearItem = pipeline.find((p) => p.playbook_id === nearDesk);
+  const chairColors: Record<string, string> = {
+    receipt_scanner: "#2563EB",
+    expense_reconciler: "#F97316",
+    bank_reconciliation: "#10B981",
+  };
 
   return (
-    <div className="relative h-[560px] w-full overflow-hidden rounded-lg border border-slate-800 bg-[#0B0D12]">
-      {/* Top-Left Translucent Telemetry HUD */}
-      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded border border-slate-800 bg-[#0B0D12]/80 px-3 py-2 text-[11px] font-mono backdrop-blur">
-        <div className="text-[#5B8DEF] font-semibold">LIVE TELEMETRY</div>
-        <div className="mt-1 text-emerald-300">BATCH MATCHED: {matchedPct}%</div>
-        <div className="text-slate-300">$0.00 toolbox/ steps</div>
-        <div className="text-emerald-400">USD SAVED (-{pctSaved}% v2 synthetic)</div>
+    <div className="relative h-[580px] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#F4F6FB] shadow-sm">
+      {/* Top-Left Telemetry Pill */}
+      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-[11px] font-mono text-slate-700 shadow-sm backdrop-blur">
+        <div className="text-[#2563EB] font-semibold">BACK OFFICE FLOOR · $0.00 TOOLBOX</div>
+        <div className="mt-0.5">MATCHED: <strong>{matchedCount}/{totalRecords} ({matchedPct}%)</strong> · SAVED: <strong className="text-emerald-600">-{pctSaved}%</strong></div>
       </div>
 
       {/* Top-Right Camera & Room-Jump Pills */}
       <div className="absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
         <button
           onClick={() => setMode(mode === "overview" ? "walk" : "overview")}
-          className="rounded border border-[#5B8DEF] bg-[#13161D]/90 px-2.5 py-1 text-xs font-medium text-white hover:bg-[#5B8DEF]/30"
+          className="rounded-lg border border-blue-600 bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-sm hover:bg-blue-700"
         >
           {mode === "overview" ? "Walk In (WASD)" : "Overview Orbit"}
         </button>
@@ -214,88 +266,132 @@ export default function Office3D({
           <button
             key={key}
             onClick={() => { setMode("overview"); setRoom(key); }}
-            className={`rounded px-2.5 py-1 text-xs font-medium border ${room === key ? "bg-[#5B8DEF] border-[#5B8DEF] text-white" : "bg-[#13161D]/90 border-slate-700 text-slate-300"}`}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium border shadow-sm ${
+              room === key ? "bg-slate-900 border-slate-900 text-white" : "bg-white/90 border-slate-200 text-slate-700 hover:bg-slate-50"
+            }`}
           >
             {ROOM_PRESETS[key].label}
           </button>
         ))}
       </div>
 
-      {/* Walk-In [E] Talk Prompt */}
       {mode === "walk" && nearItem && (
-        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded border border-[#5B8DEF] bg-[#0B0D12]/90 px-3 py-1.5 text-xs font-mono text-white">
+        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-mono text-white shadow-lg">
           [E] Talk to {personaOn ? nearItem.persona_name : nearItem.playbook_id}
         </div>
       )}
 
-      <Canvas shadows camera={{ position: [0, 12, 14], fov: 50 }}>
-        <color attach="background" args={["#0B0D12"]} />
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[8, 14, 8]} intensity={1.1} castShadow />
+      <Canvas shadows camera={{ position: [13, 11.5, 13], fov: 36 }}>
+        <color attach="background" args={["#F4F6FB"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[10, 18, 10]} intensity={1.1} castShadow />
 
-        {/* Floorplan Slab */}
+        {/* Clean White Architectural Cutaway Floor */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
-          <planeGeometry args={[24, 16]} />
-          <meshStandardMaterial color="#13161D" />
-        </mesh>
-        <gridHelper args={[24, 24, "#1E293B", "#161B26"]} position={[0, 0.01, 0]} />
-
-        {/* Room Dividers (Glass Low-Poly Walls) */}
-        <mesh position={[-0.5, 1, 0]}>
-          <boxGeometry args={[0.12, 2, 14]} />
-          <meshStandardMaterial color="#1E293B" transparent opacity={0.55} />
-        </mesh>
-        <mesh position={[5.5, 1, 0.5]}>
-          <boxGeometry args={[10, 2, 0.12]} />
-          <meshStandardMaterial color="#1E293B" transparent opacity={0.55} />
+          <planeGeometry args={[20, 14]} />
+          <meshStandardMaterial color="#FFFFFF" />
         </mesh>
 
-        {/* Finance Room */}
-        <Html position={[-6, 2.6, -5.5]} center distanceFactor={14}>
-          <div className="rounded bg-[#13161D]/90 border border-slate-700 px-2 py-0.5 text-[11px] font-mono text-slate-300 pointer-events-none">
-            FINANCE ROOM
+        {/* Pastel Zone Mats + Edge Labels (matches video) */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.2, 0.01, -0.5]}>
+          <planeGeometry args={[5.5, 11]} />
+          <meshStandardMaterial color="#EFF6FF" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.0, 0.01, 0.5]}>
+          <planeGeometry args={[4.5, 10]} />
+          <meshStandardMaterial color="#FFF7ED" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.8, 0.01, 2.5]}>
+          <planeGeometry args={[4.8, 7.5]} />
+          <meshStandardMaterial color="#ECFDF5" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[4.5, 0.01, -3.5]}>
+          <planeGeometry args={[7.0, 5.5]} />
+          <meshStandardMaterial color="#F5F3FF" />
+        </mesh>
+
+        {/* Cutaway Back Walls */}
+        <mesh position={[0, 1.8, -7]} receiveShadow>
+          <boxGeometry args={[20, 3.6, 0.2]} />
+          <meshStandardMaterial color="#E2E8F0" />
+        </mesh>
+        <mesh position={[-10, 1.8, 0]} receiveShadow>
+          <boxGeometry args={[0.2, 3.6, 14]} />
+          <meshStandardMaterial color="#E2E8F0" />
+        </mesh>
+
+        {/* Wall Kanban Board & Pipeline Today Screen */}
+        <Html position={[-4.5, 2.1, -6.8]} center distanceFactor={16}>
+          <div className="rounded bg-white border border-slate-300 px-3 py-1.5 shadow-sm text-[10px] font-mono text-slate-700 pointer-events-none">
+            <div className="font-bold text-slate-900">KANBAN · WORKSPACE</div>
+            <div>PARSED: {totalRecords} | MATCHED: {matchedCount} | ASKS: {awaitingApproval}</div>
           </div>
         </Html>
-        {pipeline.map((item) => (
-          <AgentDesk
+        <Html position={[4.5, 2.1, -6.8]} center distanceFactor={16}>
+          <div className="rounded bg-[#0F172A] px-3 py-1.5 shadow-sm text-[10px] font-mono text-white pointer-events-none">
+            <div className="text-sky-400 font-bold">PIPELINE TODAY</div>
+            <div>{totalRecords} IN · {matchedCount} OK · {awaitingApproval} YES</div>
+          </div>
+        </Html>
+
+        {/* Animated / Data Flow Lines */}
+        <Line points={[[-6.2, 0.05, -2.2], [-3.8, 0.05, 0.5], [-1.2, 0.05, 0.8], [3.2, 0.05, 3.2], [4.5, 0.05, -3.0]]} color="#60A5FA" lineWidth={2} />
+
+        {/* Glowing Receipt/Parsed Vault Cylinder */}
+        <group position={[-4.2, 0, 1.2]}>
+          <mesh position={[0, 0.65, 0]} castShadow>
+            <cylinderGeometry args={[0.65, 0.65, 1.3, 24]} />
+            <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.4} />
+          </mesh>
+          <Html position={[0, 1.7, 0]} center distanceFactor={15}>
+            <div className="whitespace-nowrap rounded bg-white/95 border border-slate-200 px-2 py-0.5 text-[10px] font-mono text-slate-800 shadow-sm pointer-events-none">
+              Parsed Vault · {totalRecords} records ({fileCount} files)
+            </div>
+          </Html>
+        </group>
+
+        {/* Agent Desks */}
+        {pipeline.map((item, idx) => (
+          <IsometricDesk
             key={item.playbook_id}
             item={item}
-            position={DESK_COORDS[item.playbook_id] ?? [-6, 0, 0]}
+            position={DESK_COORDS[item.playbook_id] ?? [-4, 0, 0]}
             selected={selectedPlaybook === item.playbook_id}
-            awaitingApproval={awaitingApproval}
+            chairColor={chairColors[item.playbook_id] ?? "#64748B"}
+            ask={asks[idx]}
             personaOn={personaOn}
             onSelect={() => onSelectPlaybook(item.playbook_id)}
           />
         ))}
 
-        {/* Manager Office */}
-        <group position={[5.5, 0, -3]}>
-          <mesh position={[0, 0.45, 0]}>
-            <boxGeometry args={[2.4, 0.1, 1.2]} />
-            <meshStandardMaterial color="#1F2937" />
+        {/* Shared Brain Pedestal & Director / YOU · APPROVER */}
+        <group position={[4.5, 0, -2.8]}>
+          <mesh position={[-1.8, 0.25, 0.5]}>
+            <cylinderGeometry args={[0.85, 0.95, 0.5, 24]} />
+            <meshStandardMaterial color="#F1F5F9" />
           </mesh>
-          <mesh position={[0, 0.9, 0.6]}>
-            <capsuleGeometry args={[0.25, 0.5, 4, 8]} />
-            <meshStandardMaterial color="#F59E0B" />
+          <mesh position={[-1.8, 1.05, 0.5]}>
+            <icosahedronGeometry args={[0.5, 1]} />
+            <meshStandardMaterial color="#4F46E5" emissive="#6366F1" emissiveIntensity={0.55} wireframe />
           </mesh>
-          <Html position={[0, 2.0, 0]} center distanceFactor={12}>
-            <div className="whitespace-nowrap rounded border border-amber-500/60 bg-[#0B0D12]/90 px-2.5 py-1 text-[11px] font-mono text-amber-300 pointer-events-none">
-              YOU · APPROVER — Waiting on you: {awaitingApproval}
+          <Html position={[-1.8, 1.9, 0.5]} center distanceFactor={15}>
+            <div className="whitespace-nowrap rounded bg-white/95 border border-indigo-200 px-2 py-0.5 text-[10px] font-mono text-indigo-900 shadow-sm pointer-events-none">
+              Shared Brain · rules.md &amp; PLAYBOOK.md
             </div>
           </Html>
-        </group>
 
-        {/* Second Brain Vault */}
-        <group position={[5.5, 0, 4]}>
-          {[-1.5, 0, 1.5].map((xOff, idx) => (
-            <mesh key={idx} position={[xOff, 1.0, 0]}>
-              <boxGeometry args={[0.9, 2.0, 0.6]} />
-              <meshStandardMaterial color="#162033" emissive="#5B8DEF" emissiveIntensity={0.35} />
-            </mesh>
-          ))}
-          <Html position={[0, 2.4, 0]} center distanceFactor={12}>
-            <div className="whitespace-nowrap rounded border border-[#5B8DEF]/60 bg-[#0B0D12]/90 px-2.5 py-1 text-[11px] font-mono text-sky-300 pointer-events-none">
-              SECOND BRAIN VAULT · {fileCount} workspace files
+          {/* Admin Controller / YOU · APPROVER */}
+          <mesh position={[1.2, 0.45, -0.5]} castShadow>
+            <boxGeometry args={[2.0, 0.08, 1.0]} />
+            <meshStandardMaterial color="#FFFFFF" />
+          </mesh>
+          <mesh position={[1.2, 0.9, 0.2]}>
+            <sphereGeometry args={[0.22, 16, 16]} />
+            <meshStandardMaterial color="#1E293B" />
+          </mesh>
+          <Html position={[1.2, 1.75, -0.2]} center distanceFactor={14}>
+            <div className="whitespace-nowrap rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-mono font-bold text-white shadow pointer-events-none">
+              YOU · APPROVER — Waiting: {awaitingApproval}
             </div>
           </Html>
         </group>
