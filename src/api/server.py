@@ -14,6 +14,7 @@ from pydantic import BaseModel
 
 from src.db import init_db
 from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT
+from src.queen.back_office import run_back_office_queen
 from src.queue.cli_queue import approve_item, list_pending, reject_item
 from src.subsystems.trust import get_reputation, update_approval_ema
 
@@ -56,6 +57,25 @@ def _load_json(path: Path, default: dict) -> dict:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+def _v2_savings_summary() -> dict:
+    ab_v2 = _load_json(ROOT / "benchmarks" / "results" / "ablation_v2.json", {"rungs": []})
+    base_usd, routed_usd = 0.0, 0.0
+    for r in ab_v2.get("rungs", []):
+        if r.get("rung") == "a_baseline_fair":
+            base_usd = float(r.get("cost_usd_list_price_estimate", 0.0))
+        elif r.get("rung") == "c_plus_tier_routing":
+            routed_usd = float(r.get("cost_usd_list_price_estimate", 0.0))
+    saved = round(max(0.0, base_usd - routed_usd), 6)
+    pct = round((saved / base_usd) * 100.0, 1) if base_usd else 0.0
+    return {
+        "baseline_usd": base_usd,
+        "routed_usd": routed_usd,
+        "usd_saved": saved,
+        "pct_saved": pct,
+        "label": "SYNTHETIC_BENCHMARK_V2_100 · list-price estimate",
+    }
+
+
 def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAULT_DB) -> dict:
     conn = init_db(db_path)
     pending = list_pending(conn)
@@ -64,30 +84,24 @@ def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAUL
     parsed = _load_json(workspace_dir / "parsed" / "parsed_receipts.json", {"records": []})
     expense = _load_json(workspace_dir / "reconciled" / "expense_matches.json", {"matched": []})
     bank = _load_json(workspace_dir / "reconciled" / "bank_matches.json", {"matched": []})
-    ablation = _load_json(ROOT / "benchmarks" / "results" / "ablation.json", {"rungs": []})
-
-    baseline_usd = 0.0
-    toolbox_usd = 0.0
-    for r in ablation.get("rungs", []):
-        if r.get("rung") == "a_baseline":
-            baseline_usd = float(r.get("cost_usd_list_price_estimate", r.get("usd", 0.0)))
-        elif r.get("rung") == "b_plus_toolbox":
-            toolbox_usd = float(r.get("cost_usd_list_price_estimate", r.get("usd", 0.0)))
+    sav = _v2_savings_summary()
 
     return {
         "digest_time": "07:00 AM",
-        "benchmark_label": "SYNTHETIC_BENCHMARK_100",
+        "benchmark_label": sav["label"],
         "what_came_in": len(parsed.get("records", [])),
         "what_went_out": {
             "expense_matched": len(expense.get("matched", [])),
             "bank_matched": len(bank.get("matched", [])),
         },
         "what_needs_your_yes": len(pending),
-        "usd_saved_vs_baseline": round(max(0.0, baseline_usd - toolbox_usd), 4),
+        "usd_saved_vs_baseline": sav["usd_saved"],
+        "v2_savings": sav,
         "monday_executive_brief": (
             f"Back Office processed {len(parsed.get('records', []))} records at $0.00 toolbox cost; "
             f"{len(expense.get('matched', []))} expense matches, {len(bank.get('matched', []))} bank matches, "
-            f"{len(pending)} items awaiting human sign-off."
+            f"{len(pending)} items awaiting human sign-off. "
+            f"v2 savings ({sav['label']}): ${sav['baseline_usd']:.6f} -> ${sav['routed_usd']:.6f} (-{sav['pct_saved']}%)."
         ),
     }
 
@@ -172,9 +186,12 @@ def get_console() -> dict:
     total_recs = len(parsed)
     matched_pct = round((len(bank) / total_recs) * 100.0, 1) if total_recs else 0.0
 
+    sav = _v2_savings_summary()
     return {
         "connected_tools": ["QuickBooks", "Stripe", "Plaid"],
         "autonomy_ceiling": "human-assisted",
+        "usd_saved_vs_baseline": sav["usd_saved"],
+        "v2_savings": sav,
         "pipeline": pipeline,
         "file_tree": file_tree,
         "nightly_match": nightly_match,
@@ -191,6 +208,22 @@ def get_console() -> dict:
 @app.get("/api/digest")
 def get_digest() -> dict:
     return build_digest()
+
+
+@app.get("/api/benchmarks")
+def get_benchmarks() -> dict:
+    results_dir = ROOT / "benchmarks" / "results"
+    return {
+        "ablation_v2": _load_json(results_dir / "ablation_v2.json", {}),
+        "stability_uncapped": _load_json(results_dir / "stability_retest.json", {}),
+        "stability_capped": _load_json(results_dir / "stability_retest_capped.json", {}),
+    }
+
+
+@app.post("/api/demo/run-batch")
+def demo_run_batch() -> dict:
+    summary = run_back_office_queen(workspace_dir=DEFAULT_WORKSPACE, db_path=DEFAULT_DB)
+    return {"status": "completed", "summary": summary}
 
 
 @app.post("/api/approval/{item_id}/approve")

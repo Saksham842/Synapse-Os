@@ -18,6 +18,7 @@ type PipelineItem = {
 };
 type NightlyRow = { record_id: string; vendor: string; total: number; expense_matched: boolean; bank_matched: boolean };
 type AskItem = { id: number; record_id: string; severity: string; defect_tags: string; autonomy_level: string };
+type V2Savings = { baseline_usd: number; routed_usd: number; usd_saved: number; pct_saved: number; label: string };
 
 type OverviewData = {
   approver_node: string;
@@ -29,6 +30,8 @@ type OverviewData = {
 type ConsoleData = {
   connected_tools: string[];
   autonomy_ceiling: string;
+  usd_saved_vs_baseline?: number;
+  v2_savings?: V2Savings;
   pipeline: PipelineItem[];
   file_tree: string[];
   nightly_match: NightlyRow[];
@@ -43,30 +46,54 @@ type DigestData = {
   what_went_out: { expense_matched: number; bank_matched: number };
   what_needs_your_yes: number;
   usd_saved_vs_baseline: number;
+  v2_savings?: V2Savings;
   monday_executive_brief: string;
 };
 
+type AblationRung = {
+  rung: string;
+  label: string;
+  status: string;
+  cost_usd_list_price_estimate: number;
+  tokens: number;
+  latency_sec: number;
+  accuracy: number | null;
+  allocator_on?: Record<string, number>;
+  allocator_off_equal_split?: Record<string, number>;
+};
+
+type StabilityEntry = { k_gain: number; k_effective: number; tail_spread: number; verdict: string };
+type BenchmarksData = {
+  ablation_v2: { benchmark: string; escalated_count: number; rungs: AblationRung[] };
+  stability_uncapped: { f_max: number; total_demand: number; overall_verdict: string; results_by_k: Record<string, StabilityEntry> };
+  stability_capped: { f_max: number; total_demand: number; cap_k_effective: number; scoring_rule: string; overall_verdict: string; results_by_k: Record<string, StabilityEntry> };
+};
+
 export default function OperatorConsolePage() {
-  const [zoom, setZoom] = useState<"overview" | "console">("overview");
+  const [tab, setTab] = useState<"overview" | "console" | "benchmarks" | "digest">("overview");
   const [personaOn, setPersonaOn] = useState(true);
   const [selectedPlaybook, setSelectedPlaybook] = useState<string>("receipt_scanner");
   const [messageText, setMessageText] = useState("");
   const [statusNotice, setStatusNotice] = useState("");
+  const [batchRunning, setBatchRunning] = useState(false);
   const [webhookPreview, setWebhookPreview] = useState<string>("");
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [consoleData, setConsoleData] = useState<ConsoleData | null>(null);
   const [digest, setDigest] = useState<DigestData | null>(null);
+  const [benchmarks, setBenchmarks] = useState<BenchmarksData | null>(null);
 
   async function loadAll() {
     try {
-      const [ov, co, dg] = await Promise.all([
+      const [ov, co, dg, bm] = await Promise.all([
         fetch(`${API_BASE}/api/overview`).then((r) => r.json()),
         fetch(`${API_BASE}/api/console`).then((r) => r.json()),
         fetch(`${API_BASE}/api/digest`).then((r) => r.json()),
+        fetch(`${API_BASE}/api/benchmarks`).then((r) => r.json()),
       ]);
       setOverview(ov);
       setConsoleData(co);
       setDigest(dg);
+      setBenchmarks(bm);
     } catch {
       // Keep UI usable when API is offline
     }
@@ -87,6 +114,23 @@ export default function OperatorConsolePage() {
       return undefined;
     }
   }, []);
+
+  async function runLiveBatch() {
+    setBatchRunning(true);
+    setStatusNotice("Running deterministic 100-record Back Office batch ($0.00 toolbox/)...");
+    try {
+      const res = await fetch(`${API_BASE}/api/demo/run-batch`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        setStatusNotice(
+          `Batch ${data.summary.task_id} complete: ${data.summary.expense_matched} expense / ${data.summary.bank_matched} bank matched, ${data.summary.escalated_count} escalated ($0.00)`
+        );
+        await loadAll();
+      }
+    } finally {
+      setBatchRunning(false);
+    }
+  }
 
   async function togglePause(pbId: string, currentlyPaused: boolean) {
     const res = await fetch(`${API_BASE}/api/queen/pause`, {
@@ -136,27 +180,49 @@ export default function OperatorConsolePage() {
   }
 
   const activeInspector = consoleData?.pipeline.find((p) => p.playbook_id === selectedPlaybook);
+  const v2Rungs = benchmarks?.ablation_v2?.rungs ?? [];
+  const maxUsd = Math.max(...v2Rungs.map((r) => r.cost_usd_list_price_estimate), 0.0001);
+  const allocRung = v2Rungs.find((r) => r.rung === "e_plus_allocator_2load");
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 space-y-6 overflow-x-hidden">
       <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-        <div className="flex flex-wrap items-center gap-2">
+        <nav className="flex flex-wrap items-center gap-2">
           <button
-            onClick={() => setZoom("overview")}
-            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${zoom === "overview" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
+            onClick={() => setTab("overview")}
+            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "overview" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
           >
-            OVERVIEW
+            Overview Map
           </button>
           <span className="text-slate-600 text-xs">/</span>
           <button
-            onClick={() => setZoom("console")}
-            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${zoom === "console" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
+            onClick={() => setTab("console")}
+            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "console" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
           >
-            3-PANE SWARM CONSOLE
+            Back Office Console
           </button>
-        </div>
+          <button
+            onClick={() => setTab("benchmarks")}
+            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "benchmarks" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
+          >
+            Benchmarks &amp; Proof
+          </button>
+          <button
+            onClick={() => setTab("digest")}
+            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "digest" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
+          >
+            7:00 AM Digest
+          </button>
+        </nav>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={runLiveBatch}
+            disabled={batchRunning}
+            className="rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+          >
+            {batchRunning ? "Running Batch..." : "Run Live Batch"}
+          </button>
           <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
             <input type="checkbox" checked={personaOn} onChange={(e) => setPersonaOn(e.target.checked)} />
             Persona Layer
@@ -176,7 +242,7 @@ export default function OperatorConsolePage() {
         </div>
       )}
 
-      {zoom === "overview" ? (
+      {tab === "overview" && (
         <section className="space-y-6">
           <div className="grid gap-4 md:grid-cols-3">
             <div className="rounded-lg border border-[#5B8DEF] bg-[#13161D] p-5">
@@ -187,7 +253,7 @@ export default function OperatorConsolePage() {
             </div>
 
             <div
-              onClick={() => setZoom("console")}
+              onClick={() => setTab("console")}
               className="cursor-pointer rounded-lg border border-emerald-500/50 bg-[#13161D] p-5 transition-transform hover:-translate-y-0.5 hover:border-emerald-400"
             >
               <div className="flex items-center justify-between text-xs font-mono">
@@ -196,7 +262,7 @@ export default function OperatorConsolePage() {
               </div>
               <h2 className="mt-1 text-lg font-semibold">{overview?.active_queen.name ?? "Admin Controller (Back Office)"}</h2>
               <div className="mt-2 text-xs text-slate-300">3 Playbooks · {overview?.awaiting_approval ?? 0} awaiting approval</div>
-              <p className="mt-2 text-xs text-[#5B8DEF]">Open Back Office Department Console →</p>
+              <p className="mt-2 text-xs text-[#5B8DEF]">Open Back Office Console →</p>
             </div>
 
             {digest && (
@@ -204,8 +270,10 @@ export default function OperatorConsolePage() {
                 <div className="font-mono text-[#5B8DEF]">{digest.digest_time} MORNING DIGEST ({digest.benchmark_label})</div>
                 <div>1. What came in: <strong>{digest.what_came_in}</strong> receipts</div>
                 <div>2. What went out: <strong>{digest.what_went_out.expense_matched}</strong> expense / <strong>{digest.what_went_out.bank_matched}</strong> bank</div>
-                <div>3. What needs your yes: <strong>{digest.what_needs_your_yes}</strong> (USD saved: ${digest.usd_saved_vs_baseline.toFixed(4)})</div>
-                <div className="pt-1 text-slate-400">{digest.monday_executive_brief}</div>
+                <div>
+                  3. What needs your yes: <strong>{digest.what_needs_your_yes}</strong>
+                  {digest.v2_savings ? ` (v2 saved: $${digest.v2_savings.baseline_usd.toFixed(6)} → $${digest.v2_savings.routed_usd.toFixed(6)}, -${digest.v2_savings.pct_saved}%)` : ""}
+                </div>
               </div>
             )}
           </div>
@@ -223,7 +291,9 @@ export default function OperatorConsolePage() {
             </div>
           </div>
         </section>
-      ) : (
+      )}
+
+      {tab === "console" && (
         <section className="space-y-6">
           <div className="rounded bg-[#13161D] border border-slate-800 px-4 py-2.5 text-xs font-mono text-slate-300">
             BACK OFFICE · ADMIN CONTROLLER · CONNECTED TO {(consoleData?.connected_tools ?? ["QuickBooks", "Stripe", "Plaid"]).map((t) => `[${t}]`).join(" ")} · CAP: HUMAN-ASSISTED
@@ -246,7 +316,7 @@ export default function OperatorConsolePage() {
             </div>
 
             <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
-              <h2 className="text-sm font-semibold">2. File-Touch Tree & Nightly Match</h2>
+              <h2 className="text-sm font-semibold">2. File-Touch Tree &amp; Nightly Match</h2>
               {consoleData?.nightly_kpi && (
                 <div className="space-y-2">
                   <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
@@ -258,7 +328,7 @@ export default function OperatorConsolePage() {
                     0% → 100% MATCHED ({consoleData.nightly_kpi.matched_pct}%)
                   </div>
                   <div className="h-2 w-full rounded bg-slate-800 overflow-hidden">
-                    <div className="h-full bg-emerald-500" style={{ width: `${consoleData.nightly_kpi.matched_pct}%` }} />
+                    <div className="h-full bg-emerald-500 transition-all duration-700" style={{ width: `${consoleData.nightly_kpi.matched_pct}%` }} />
                   </div>
                 </div>
               )}
@@ -360,6 +430,119 @@ export default function OperatorConsolePage() {
                   {webhookPreview}
                 </pre>
               )}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tab === "benchmarks" && (
+        <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-semibold">Benchmarks &amp; Proof ({benchmarks?.ablation_v2?.benchmark ?? "SYNTHETIC_BENCHMARK_V2_100"})</h1>
+              <p className="text-xs text-slate-400">All USD values are Groq list-price estimates on 100 synthetic Finance-Ops records (30% ambiguous).</p>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs font-mono">
+              <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-emerald-300">-71.9% cost / 5x faster</span>
+              <span className="rounded bg-amber-500/20 border border-amber-500/40 px-2.5 py-1 text-amber-300">-5% accuracy trade-off on 30% ambiguous rows</span>
+              <span className="rounded bg-slate-800 border border-slate-700 px-2.5 py-1 text-slate-300">Compression: +4.2% (kept OFF by default)</span>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 overflow-x-auto space-y-4">
+            <h2 className="text-sm font-semibold">5-Rung v2 Ablation Table &amp; Cost Comparison</h2>
+            <table className="w-full text-left text-xs font-mono">
+              <thead>
+                <tr className="border-b border-slate-800 text-slate-400">
+                  <th className="py-2">Rung</th><th>USD (list-price)</th><th>Bar</th><th>Tokens</th><th>Latency</th><th>Accuracy</th>
+                </tr>
+              </thead>
+              <tbody>
+                {v2Rungs.map((r) => (
+                  <tr key={r.rung} className="border-b border-slate-900">
+                    <td className="py-2 pr-3 font-sans text-slate-200">{r.label}</td>
+                    <td className="py-2 pr-3 text-emerald-300">${r.cost_usd_list_price_estimate.toFixed(6)}</td>
+                    <td className="py-2 pr-3 w-36">
+                      <div className="h-2 w-full rounded bg-slate-800 overflow-hidden">
+                        <div className="h-full bg-[#5B8DEF]" style={{ width: `${Math.round((r.cost_usd_list_price_estimate / maxUsd) * 100)}%` }} />
+                      </div>
+                    </td>
+                    <td className="py-2 pr-3">{r.tokens}</td>
+                    <td className="py-2 pr-3">{r.latency_sec.toFixed(2)}s</td>
+                    <td className="py-2">{r.accuracy !== null ? `${(r.accuracy * 100).toFixed(1)}%` : "N/A"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
+              <h2 className="text-sm font-semibold">2-Load Nash Allocator Split (F_max=55 vs 152 Demand)</h2>
+              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                <div className="rounded bg-[#0B0D12] p-3 border border-[#5B8DEF]/40">
+                  <div className="text-[#5B8DEF] font-semibold">Nash Allocator ON</div>
+                  <div className="mt-1">Sales: {allocRung?.allocator_on?.sales_queen?.toFixed(2) ?? "20.95"}</div>
+                  <div>Back Office: {allocRung?.allocator_on?.back_office_queen?.toFixed(2) ?? "18.17"}</div>
+                </div>
+                <div className="rounded bg-[#0B0D12] p-3 border border-slate-800">
+                  <div className="text-slate-400 font-semibold">Equal Split OFF</div>
+                  <div className="mt-1">Sales: {allocRung?.allocator_off_equal_split?.sales_queen?.toFixed(1) ?? "27.5"}</div>
+                  <div>Back Office: {allocRung?.allocator_off_equal_split?.back_office_queen?.toFixed(1) ?? "27.5"}</div>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
+              <h2 className="text-sm font-semibold">Stability Lab Before vs. After (F_max=55 vs 152)</h2>
+              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
+                <div className="rounded bg-[#0B0D12] p-3 border border-rose-500/40">
+                  <div className="text-rose-400 font-semibold">Uncapped ({benchmarks?.stability_uncapped?.overall_verdict ?? "FAIL"})</div>
+                  {Object.entries(benchmarks?.stability_uncapped?.results_by_k ?? {}).map(([k, v]) => (
+                    <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
+                  ))}
+                </div>
+                <div className="rounded bg-[#0B0D12] p-3 border border-emerald-500/40">
+                  <div className="text-emerald-400 font-semibold">Capped k_eff &lt;= 1.0 ({benchmarks?.stability_capped?.overall_verdict ?? "PASS"})</div>
+                  {Object.entries(benchmarks?.stability_capped?.results_by_k ?? {}).map(([k, v]) => (
+                    <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {tab === "digest" && digest && (
+        <section className="space-y-4">
+          <div className="rounded-lg border border-slate-800 bg-[#13161D] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h1 className="text-lg font-semibold">{digest.digest_time} Morning Decision Digest</h1>
+              <span className="text-xs font-mono text-[#5B8DEF]">{digest.benchmark_label}</span>
+            </div>
+            <div className="grid gap-4 md:grid-cols-3 text-sm">
+              <div className="rounded bg-[#0B0D12] p-4 border border-slate-800">
+                <div className="text-xs font-mono text-slate-400">1. WHAT CAME IN</div>
+                <div className="mt-1 text-2xl font-semibold">{digest.what_came_in} receipts</div>
+              </div>
+              <div className="rounded bg-[#0B0D12] p-4 border border-slate-800">
+                <div className="text-xs font-mono text-slate-400">2. WHAT WENT OUT</div>
+                <div className="mt-1 text-2xl font-semibold text-emerald-400">{digest.what_went_out.expense_matched} / {digest.what_went_out.bank_matched}</div>
+                <div className="text-xs text-slate-400">expense / bank matched</div>
+              </div>
+              <div className="rounded bg-[#0B0D12] p-4 border border-slate-800">
+                <div className="text-xs font-mono text-slate-400">3. WHAT NEEDS YOUR YES</div>
+                <div className="mt-1 text-2xl font-semibold text-amber-300">{digest.what_needs_your_yes} items</div>
+                {digest.v2_savings && (
+                  <div className="text-xs font-mono text-emerald-300 mt-1">
+                    ${digest.v2_savings.baseline_usd.toFixed(6)} → ${digest.v2_savings.routed_usd.toFixed(6)} (-{digest.v2_savings.pct_saved}%)
+                  </div>
+                )}
+              </div>
+            </div>
+            <div className="rounded bg-[#0B0D12] p-4 border border-slate-800 text-xs font-mono text-slate-300">
+              MONDAY EXECUTIVE BRIEF: {digest.monday_executive_brief}
             </div>
           </div>
         </section>

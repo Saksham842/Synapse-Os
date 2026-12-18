@@ -56,3 +56,17 @@ def test_cli_morning_digest(capsys) -> None:
     assert "2. What went out:" in out
     assert "3. What needs yes:" in out
     assert "Monday Exec Brief:" in out
+
+
+def test_benchmarks_and_demo_run_batch() -> None:
+    client = TestClient(app)
+    bm = client.get("/api/benchmarks")
+    assert bm.status_code == 200
+    data = bm.json()
+    assert len(data["ablation_v2"]["rungs"]) == 5
+    assert data["stability_uncapped"]["results_by_k"]["8.0"]["verdict"] == "FAIL"
+    assert data["stability_capped"]["overall_verdict"] == "PASS"
+
+    digest = client.get("/api/digest").json()
+    assert "SYNTHETIC_BENCHMARK_V2_100" in digest["benchmark_label"]
+    assert digest["v2_savings"]["pct_saved"] == 71.9

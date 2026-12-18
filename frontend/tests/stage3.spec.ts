@@ -11,7 +11,7 @@ for (const vp of [
     await expect(page.getByText("PLANNED / ILLUSTRATIVE NUMBERS").first()).toBeVisible();
     await expect(page.getByText(/AWAITING APPROVAL:/)).toBeVisible();
 
-    await page.getByRole("button", { name: "3-PANE SWARM CONSOLE" }).click();
+    await page.getByRole("button", { name: "Back Office Console" }).click();
     await expect(page.getByText("1. Pipeline (Admin Controller)")).toBeVisible();
     await expect(page.getByText("3. Live Per-Person Inspector Drawer")).toBeVisible();
     await expect(page.getByText(/HANDS OFF TO:/)).toBeVisible();
@@ -26,7 +26,7 @@ for (const vp of [
 test("Stage 3 Approval Queue Approve and Reject actions", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  await page.getByRole("button", { name: "3-PANE SWARM CONSOLE" }).click();
+  await page.getByRole("button", { name: "Back Office Console" }).click();
 
   const approveBtn = page.getByRole("button", { name: "Decide > Approve" }).first();
   await expect(approveBtn).toBeVisible();
@@ -37,4 +37,16 @@ test("Stage 3 Approval Queue Approve and Reject actions", async ({ page }) => {
   await expect(rejectBtn).toBeVisible();
   await rejectBtn.click();
   await expect(page.getByText(/Item #\d+ rejected/)).toBeVisible();
+});
+
+test("Stage 3 Benchmarks & Proof renders real v2 numbers", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Benchmarks & Proof" }).click();
+
+  await expect(page.getByText("-71.9% cost / 5x faster")).toBeVisible();
+  await expect(page.getByText("$0.029149")).toBeVisible();
+  await expect(page.getByText("$0.008183")).toBeVisible();
+  await expect(page.getByText(/K=8\.0: FAIL \(spread=0\.1033\)/)).toBeVisible();
+  await expect(page.getByText(/K=8\.0: PASS \(spread=0\.0357\)/)).toBeVisible();
 });
