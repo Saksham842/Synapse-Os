@@ -1,6 +1,9 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+
+const Office3D = dynamic(() => import("../components/Office3D"), { ssr: false });
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -70,7 +73,7 @@ type BenchmarksData = {
 };
 
 export default function OperatorConsolePage() {
-  const [tab, setTab] = useState<"overview" | "console" | "benchmarks" | "digest">("overview");
+  const [tab, setTab] = useState<"overview" | "console" | "benchmarks" | "digest" | "office3d">("overview");
   const [personaOn, setPersonaOn] = useState(true);
   const [selectedPlaybook, setSelectedPlaybook] = useState<string>("receipt_scanner");
   const [messageText, setMessageText] = useState("");
@@ -212,6 +215,12 @@ export default function OperatorConsolePage() {
             className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "digest" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
           >
             7:00 AM Digest
+          </button>
+          <button
+            onClick={() => setTab("office3d")}
+            className={`px-3 py-1.5 rounded text-xs sm:text-sm font-medium transition-colors ${tab === "office3d" ? "bg-[#5B8DEF] text-white" : "bg-[#13161D] text-slate-300 hover:bg-slate-800"}`}
+          >
+            3D Office
           </button>
         </nav>
 
@@ -543,6 +552,78 @@ export default function OperatorConsolePage() {
             </div>
             <div className="rounded bg-[#0B0D12] p-4 border border-slate-800 text-xs font-mono text-slate-300">
               MONDAY EXECUTIVE BRIEF: {digest.monday_executive_brief}
+            </div>
+          </div>
+        </section>
+      )}
+      {tab === "office3d" && (
+        <section className="grid gap-4 lg:grid-cols-3">
+          <div className="lg:col-span-2">
+            <Office3D
+              pipeline={consoleData?.pipeline ?? []}
+              selectedPlaybook={selectedPlaybook}
+              onSelectPlaybook={setSelectedPlaybook}
+              awaitingApproval={overview?.awaiting_approval ?? 0}
+              fileCount={consoleData?.file_tree?.length ?? 0}
+              matchedPct={consoleData?.nightly_kpi?.matched_pct ?? 0}
+              pctSaved={digest?.v2_savings?.pct_saved ?? 71.9}
+              personaOn={personaOn}
+            />
+          </div>
+
+          <div className="space-y-4">
+            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
+              <h2 className="text-sm font-semibold">Live Per-Person Inspector Drawer</h2>
+              {activeInspector ? (
+                <div className="space-y-2.5 text-xs">
+                  <div className="font-semibold text-sm">{personaOn ? activeInspector.persona_name : activeInspector.playbook_id}</div>
+                  <div className="font-mono text-slate-400">Playbook ID: {activeInspector.playbook_id}</div>
+                  <div>DOING NOW: <span className="text-emerald-300">{activeInspector.doing_now}</span></div>
+                  <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                    <div className="rounded bg-[#0B0D12] p-1.5">IN: {activeInspector.stats_3.processed}</div>
+                    <div className="rounded bg-[#0B0D12] p-1.5">OK: {activeInspector.stats_3.matched}</div>
+                    <div className="rounded bg-[#0B0D12] p-1.5">ASK: {activeInspector.stats_3.flagged}</div>
+                  </div>
+                  <div className="font-mono text-[11px] text-slate-300">HANDS OFF TO: {activeInspector.hands_off_to}</div>
+                  <div className="font-mono text-[11px] text-slate-300">TOOLS IN USE: {activeInspector.tools_in_use.join(", ")}</div>
+                  <button
+                    onClick={() => togglePause(activeInspector.playbook_id, activeInspector.paused)}
+                    className="rounded bg-amber-600 hover:bg-amber-500 px-3 py-1 font-medium text-white"
+                  >
+                    {activeInspector.paused ? "RESUME" : "PAUSE"}
+                  </button>
+                  <div className="space-y-1.5 pt-2 border-t border-slate-800">
+                    <label className="block text-slate-400">Manager-routed MESSAGE</label>
+                    <input
+                      value={messageText}
+                      onChange={(e) => setMessageText(e.target.value)}
+                      placeholder="e.g., Flag Fuel Card spikes > 15%"
+                      className="w-full rounded border border-slate-700 bg-[#0B0D12] px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      onClick={() => sendManagerMessage(activeInspector.playbook_id)}
+                      className="rounded bg-[#5B8DEF] hover:bg-blue-500 px-3 py-1 font-medium text-white"
+                    >
+                      Send MESSAGE
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-2">
+              <h3 className="text-sm font-semibold">Approval Queue</h3>
+              <div className="max-h-48 overflow-auto space-y-2">
+                {(consoleData?.asks ?? []).slice(0, 4).map((ask) => (
+                  <div key={ask.id} className="rounded border border-slate-800 bg-[#0B0D12] p-2 text-xs flex items-center justify-between gap-2">
+                    <div className="font-mono">{ask.record_id} · {ask.severity}</div>
+                    <div className="flex gap-1.5">
+                      <button onClick={() => decideAsk(ask.id, "approve")} className="rounded bg-emerald-700 px-2 py-0.5 text-white">Approve</button>
+                      <button onClick={() => decideAsk(ask.id, "reject")} className="rounded bg-rose-700 px-2 py-0.5 text-white">Reject</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
