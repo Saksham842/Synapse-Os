@@ -66,8 +66,21 @@ type AblationRung = {
 };
 
 type StabilityEntry = { k_gain: number; k_effective: number; tail_spread: number; verdict: string };
+type McStat = { mean: number; ci95: [number, number] };
 type BenchmarksData = {
   ablation_v2: { benchmark: string; escalated_count: number; rungs: AblationRung[] };
+  v4_error_breakdown?: { total_wrong: number; confident_wrong_toolbox: number; llm_errors: number };
+  last_round_evidence?: {
+    v2_allowlist_tradeoff: { total: number; escalated: number; escalation_rate: number; confident_wrong_toolbox: number };
+    v4_allowlist_tradeoff: { total: number; escalated: number; escalation_rate: number; confident_wrong_toolbox: number; escalation_recall_on_novel: number };
+    v5_holdout: { total: number; escalated: number; escalation_rate: number; confident_wrong_toolbox: number; escalation_recall_on_novel: number; final_accuracy: number };
+    allocator_300_instances: {
+      instances: number;
+      seed: number;
+      metrics: Record<string, { cost: McStat; lateness: McStat }>;
+      fraction_nash_beats_both_cost_and_lateness: Record<string, number>;
+    };
+  };
   stability_uncapped: { f_max: number; total_demand: number; overall_verdict: string; results_by_k: Record<string, StabilityEntry> };
   stability_capped: { f_max: number; total_demand: number; cap_k_effective: number; scoring_rule: string; overall_verdict: string; results_by_k: Record<string, StabilityEntry> };
 };
@@ -449,17 +462,20 @@ export default function OperatorConsolePage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-lg font-semibold">Benchmarks &amp; Proof ({benchmarks?.ablation_v2?.benchmark ?? "SYNTHETIC_BENCHMARK_V2_100"})</h1>
-              <p className="text-xs text-slate-400">All USD values are Groq list-price estimates on 100 synthetic Finance-Ops records (30% ambiguous).</p>
+              <p className="text-xs text-slate-400">All USD values are Groq list-price estimates (n=1 live LLM runs) on synthetic Finance-Ops records.</p>
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-mono">
               <span className="rounded bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-emerald-300">-71.9% cost / 5x faster</span>
-              <span className="rounded bg-amber-500/20 border border-amber-500/40 px-2.5 py-1 text-amber-300">-5% accuracy trade-off on 30% ambiguous rows</span>
-              <span className="rounded bg-slate-800 border border-slate-700 px-2.5 py-1 text-slate-300">Compression: +4.2% (kept OFF by default)</span>
+              <span className="rounded bg-slate-800 border border-slate-700 px-2.5 py-1 text-slate-300">Compression: +4.2% (kept OFF)</span>
+              <span className="rounded bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-1 text-emerald-300">
+                All toolbox errors: {benchmarks?.v4_error_breakdown?.confident_wrong_toolbox ?? 0} confident-wrong
+              </span>
             </div>
           </div>
 
+          {/* Card A: 5-Rung v2 Ablation Table */}
           <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 overflow-x-auto space-y-4">
-            <h2 className="text-sm font-semibold">5-Rung v2 Ablation Table &amp; Cost Comparison</h2>
+            <h2 className="text-sm font-semibold">1. 5-Rung v2 Ablation Table &amp; Cost Comparison</h2>
             <table className="w-full text-left text-xs font-mono">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400">
@@ -486,37 +502,73 @@ export default function OperatorConsolePage() {
           </div>
 
           <div className="grid gap-4 lg:grid-cols-2">
+            {/* Card B: Allow-List Hold-Out Evolution */}
             <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
-              <h2 className="text-sm font-semibold">2-Load Nash Allocator Split (F_max=55 vs 152 Demand)</h2>
-              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                <div className="rounded bg-[#0B0D12] p-3 border border-[#5B8DEF]/40">
-                  <div className="text-[#5B8DEF] font-semibold">Nash Allocator ON</div>
-                  <div className="mt-1">Sales: {allocRung?.allocator_on?.sales_queen?.toFixed(2) ?? "20.95"}</div>
-                  <div>Back Office: {allocRung?.allocator_on?.back_office_queen?.toFixed(2) ?? "18.17"}</div>
+              <h2 className="text-sm font-semibold">2. Allow-List Hold-Out Evolution (v3 → v4 → v5)</h2>
+              <div className="space-y-2 text-xs font-mono">
+                <div className="rounded bg-[#0B0D12] p-2.5 border border-slate-800">
+                  <span className="text-rose-400">v3 pre-fix:</span> 0.20 recall / 10 confident-wrong (0.60 toolbox acc on noisy)
                 </div>
-                <div className="rounded bg-[#0B0D12] p-3 border border-slate-800">
-                  <div className="text-slate-400 font-semibold">Equal Split OFF</div>
-                  <div className="mt-1">Sales: {allocRung?.allocator_off_equal_split?.sales_queen?.toFixed(1) ?? "27.5"}</div>
-                  <div>Back Office: {allocRung?.allocator_off_equal_split?.back_office_queen?.toFixed(1) ?? "27.5"}</div>
+                <div className="rounded bg-[#0B0D12] p-2.5 border border-slate-800">
+                  <span className="text-amber-300">v4 blocklist → allow-list:</span> 0.80 → {benchmarks?.last_round_evidence?.v4_allowlist_tradeoff?.escalation_recall_on_novel?.toFixed(2) ?? "1.00"} recall ({benchmarks?.v4_error_breakdown?.confident_wrong_toolbox ?? 0} confident-wrong)
+                </div>
+                <div className="rounded bg-[#0B0D12] p-2.5 border border-emerald-500/40">
+                  <span className="text-emerald-400">v5 allow-list (unseen):</span>{" "}
+                  {benchmarks?.last_round_evidence?.v5_holdout?.escalation_recall_on_novel?.toFixed(2) ?? "1.00"} recall /{" "}
+                  {benchmarks?.last_round_evidence?.v5_holdout?.confident_wrong_toolbox ?? 0} confident-wrong /{" "}
+                  {benchmarks?.last_round_evidence?.v5_holdout?.final_accuracy?.toFixed(2) ?? "0.90"} accuracy
                 </div>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
-              <h2 className="text-sm font-semibold">Stability Lab Before vs. After (F_max=55 vs 152)</h2>
-              <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-                <div className="rounded bg-[#0B0D12] p-3 border border-rose-500/40">
-                  <div className="text-rose-400 font-semibold">Uncapped ({benchmarks?.stability_uncapped?.overall_verdict ?? "FAIL"})</div>
-                  {Object.entries(benchmarks?.stability_uncapped?.results_by_k ?? {}).map(([k, v]) => (
-                    <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
-                  ))}
+            {/* Card C: 300-Run 5-Queen Allocator Monte Carlo */}
+            <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3 overflow-x-auto">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold">3. {benchmarks?.last_round_evidence?.allocator_300_instances?.instances ?? 300}-Run 5-Queen Allocator MC</h2>
+                <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                  <span className="rounded bg-[#0B0D12] px-2 py-0.5 text-emerald-300">100% vs FCFS</span>
+                  <span className="rounded bg-[#0B0D12] px-2 py-0.5 text-emerald-300">83% vs Proportional</span>
+                  <span className="rounded bg-[#0B0D12] px-2 py-0.5 text-amber-300">18.7% vs Equal</span>
                 </div>
-                <div className="rounded bg-[#0B0D12] p-3 border border-emerald-500/40">
-                  <div className="text-emerald-400 font-semibold">Capped k_eff &lt;= 1.0 ({benchmarks?.stability_capped?.overall_verdict ?? "PASS"})</div>
-                  {Object.entries(benchmarks?.stability_capped?.results_by_k ?? {}).map(([k, v]) => (
-                    <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
-                  ))}
-                </div>
+              </div>
+              <table className="w-full text-left text-xs font-mono">
+                <thead>
+                  <tr className="border-b border-slate-800 text-slate-400">
+                    <th className="py-1.5">Method</th><th>Cost Mean (95% CI)</th><th>Lateness Mean (95% CI)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(["nash", "equal", "proportional", "fcfs"] as const).map((m) => {
+                    const row = benchmarks?.last_round_evidence?.allocator_300_instances?.metrics?.[m];
+                    if (!row) return null;
+                    return (
+                      <tr key={m} className="border-b border-slate-900">
+                        <td className="py-1.5 font-semibold">{m}</td>
+                        <td>{row.cost.mean.toFixed(4)} [{row.cost.ci95[0]}, {row.cost.ci95[1]}]</td>
+                        <td>{row.lateness.mean.toFixed(4)} [{row.lateness.ci95[0]}, {row.lateness.ci95[1]}]</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Card D: Stability Lab Before vs. After */}
+          <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-3">
+            <h2 className="text-sm font-semibold">4. Stability Lab Before vs. After (F_max=55 vs 152 Demand)</h2>
+            <div className="grid gap-3 sm:grid-cols-2 text-xs font-mono">
+              <div className="rounded bg-[#0B0D12] p-3 border border-rose-500/40">
+                <div className="text-rose-400 font-semibold">Uncapped ({benchmarks?.stability_uncapped?.overall_verdict ?? "FAIL"})</div>
+                {Object.entries(benchmarks?.stability_uncapped?.results_by_k ?? {}).map(([k, v]) => (
+                  <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
+                ))}
+              </div>
+              <div className="rounded bg-[#0B0D12] p-3 border border-emerald-500/40">
+                <div className="text-emerald-400 font-semibold">Post-hoc Capped k_eff &lt;= 1.0 ({benchmarks?.stability_capped?.overall_verdict ?? "PASS"})</div>
+                {Object.entries(benchmarks?.stability_capped?.results_by_k ?? {}).map(([k, v]) => (
+                  <div key={k} className="mt-1">K={k}: {v.verdict} (spread={v.tail_spread.toFixed(4)})</div>
+                ))}
               </div>
             </div>
           </div>

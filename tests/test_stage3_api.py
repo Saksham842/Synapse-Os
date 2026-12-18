@@ -64,6 +64,9 @@ def test_benchmarks_and_demo_run_batch() -> None:
     assert bm.status_code == 200
     data = bm.json()
     assert len(data["ablation_v2"]["rungs"]) == 5
+    assert data["v4_error_breakdown"]["confident_wrong_toolbox"] == 0
+    assert data["last_round_evidence"]["v5_holdout"]["escalation_recall_on_novel"] == 1.0
+    assert data["last_round_evidence"]["allocator_300_instances"]["instances"] == 300
     assert data["stability_uncapped"]["results_by_k"]["8.0"]["verdict"] == "FAIL"
     assert data["stability_capped"]["overall_verdict"] == "PASS"
 

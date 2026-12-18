@@ -72,7 +72,7 @@ def _v2_savings_summary() -> dict:
         "routed_usd": routed_usd,
         "usd_saved": saved,
         "pct_saved": pct,
-        "label": "SYNTHETIC_BENCHMARK_V2_100 · list-price estimate",
+        "label": "SYNTHETIC_BENCHMARK_V2_100 · list-price estimate · n=1",
     }
 
 
@@ -215,6 +215,8 @@ def get_benchmarks() -> dict:
     results_dir = ROOT / "benchmarks" / "results"
     return {
         "ablation_v2": _load_json(results_dir / "ablation_v2.json", {}),
+        "v4_error_breakdown": _load_json(results_dir / "v4_error_breakdown.json", {}),
+        "last_round_evidence": _load_json(results_dir / "last_round_evidence.json", {}),
         "stability_uncapped": _load_json(results_dir / "stability_retest.json", {}),
         "stability_capped": _load_json(results_dir / "stability_retest_capped.json", {}),
     }

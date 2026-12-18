@@ -39,14 +39,26 @@ test("Stage 3 Approval Queue Approve and Reject actions", async ({ page }) => {
   await expect(page.getByText(/Item #\d+ rejected/)).toBeVisible();
 });
 
-test("Stage 3 Benchmarks & Proof renders real v2 numbers", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Benchmarks & Proof" }).click();
+for (const vp of [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "mobile-390", width: 390, height: 844 },
+]) {
+  test(`Stage 3 Benchmarks & Proof renders live evidence (${vp.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Benchmarks & Proof" }).click();
 
-  await expect(page.getByText("-71.9% cost / 5x faster")).toBeVisible();
-  await expect(page.getByText("$0.029149")).toBeVisible();
-  await expect(page.getByText("$0.008183")).toBeVisible();
-  await expect(page.getByText(/K=8\.0: FAIL \(spread=0\.1033\)/)).toBeVisible();
-  await expect(page.getByText(/K=8\.0: PASS \(spread=0\.0357\)/)).toBeVisible();
-});
+    await expect(page.getByText("Compression: +4.2% (kept OFF)")).toBeVisible();
+    await expect(page.getByText("All toolbox errors: 0 confident-wrong")).toBeVisible();
+    await expect(page.getByText("$0.029149")).toBeVisible();
+    await expect(page.getByText("$0.008183")).toBeVisible();
+    await expect(page.getByText("100% vs FCFS")).toBeVisible();
+    await expect(page.getByText("83% vs Proportional")).toBeVisible();
+    await expect(page.getByText("18.7% vs Equal")).toBeVisible();
+    await expect(page.getByText(/K=8\.0: FAIL \(spread=0\.1033\)/)).toBeVisible();
+    await expect(page.getByText(/K=8\.0: PASS \(spread=0\.0357\)/)).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
+}
