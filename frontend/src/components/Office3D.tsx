@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Html, Line, OrbitControls, PointerLockControls } from "@react-three/drei";
 import * as THREE from "three";
@@ -38,15 +38,15 @@ type Office3DProps = {
 type RoomKey = "overview" | "finance" | "manager" | "vault";
 
 const ROOM_PRESETS: Record<RoomKey, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
-  overview: { pos: [13, 11.5, 13], target: [0, 0.5, 0], label: "Overview" },
-  finance: { pos: [-2, 6, 8], target: [-4.5, 0.6, 0.5], label: "Receipt & Expense" },
-  manager: { pos: [7, 6, 3], target: [4.5, 0.8, -3], label: "Command" },
-  vault: { pos: [5, 6, 9], target: [4.5, 0.8, 3.5], label: "Shared Brain" },
+  overview: { pos: [15.5, 13.5, 15.5], target: [0.2, 0.8, -0.5], label: "Overview" },
+  finance: { pos: [1, 7.5, 9.5], target: [-3.5, 0.8, 0.5], label: "Finance Room" },
+  manager: { pos: [9.5, 6.5, 3.5], target: [5.2, 1.0, -3.5], label: "Manager & Brain" },
+  vault: { pos: [-1, 6.5, 8.5], target: [-4.2, 0.8, 1.2], label: "Parsed Vault" },
 };
 
 const DESK_COORDS: Record<string, [number, number, number]> = {
-  receipt_scanner: [-6.2, 0, -2.2],
-  expense_reconciler: [-1.2, 0, 0.8],
+  receipt_scanner: [-6.4, 0, -2.5],
+  expense_reconciler: [-1.4, 0, 0.8],
   bank_reconciliation: [3.2, 0, 3.2],
 };
 
@@ -137,6 +137,120 @@ function CameraRig({
   return null;
 }
 
+function DataPulse({ points, speed = 0.25, offset = 0, color = "#3B82F6" }: { points: [number, number, number][]; speed?: number; offset?: number; color?: string }) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), [points]);
+
+  useFrame(({ clock }) => {
+    if (!meshRef.current) return;
+    const t = (clock.getElapsedTime() * speed + offset) % 1;
+    const pos = curve.getPointAt(t);
+    meshRef.current.position.copy(pos);
+  });
+
+  return (
+    <mesh ref={meshRef}>
+      <sphereGeometry args={[0.14, 12, 12]} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+    </mesh>
+  );
+}
+
+function SharedBrainAndManager({ awaitingApproval, fileCount }: { awaitingApproval: number; fileCount: number }) {
+  const brainRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const managerHeadRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (brainRef.current) {
+      brainRef.current.rotation.y = t * 0.6;
+      brainRef.current.position.y = 1.25 + Math.sin(t * 2.0) * 0.08;
+    }
+    if (ringRef.current) {
+      const s = 1 + Math.sin(t * 3.0) * 0.08;
+      ringRef.current.scale.set(s, s, 1);
+    }
+    if (managerHeadRef.current) {
+      managerHeadRef.current.position.y = 0.96 + Math.sin(t * 2.4) * 0.03;
+    }
+  });
+
+  const nodeOffsets: [number, number, number][] = [
+    [0.42, 0.2, 0.1], [-0.42, 0.15, -0.2], [0.1, 0.45, -0.35],
+    [-0.15, -0.35, 0.38], [0.3, -0.25, -0.3], [-0.35, 0.35, 0.25],
+  ];
+
+  return (
+    <group position={[4.5, 0, -3.5]}>
+      {/* Shared Brain Pedestal */}
+      <mesh position={[-1.5, 0.22, 0.4]} receiveShadow>
+        <cylinderGeometry args={[1.05, 1.15, 0.44, 32]} />
+        <meshStandardMaterial color="#FFFFFF" />
+      </mesh>
+      <mesh ref={ringRef} position={[-1.5, 0.46, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.8, 0.95, 32]} />
+        <meshBasicMaterial color="#6366F1" />
+      </mesh>
+
+      {/* Rotating Glowing Neural Brain Cluster */}
+      <group ref={brainRef} position={[-1.5, 1.25, 0.4]}>
+        <mesh>
+          <icosahedronGeometry args={[0.55, 1]} />
+          <meshStandardMaterial color="#4F46E5" emissive="#6366F1" emissiveIntensity={0.8} wireframe />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[0.32, 16, 16]} />
+          <meshStandardMaterial color="#818CF8" emissive="#4F46E5" emissiveIntensity={0.9} />
+        </mesh>
+        {nodeOffsets.map((p, i) => (
+          <mesh key={i} position={p}>
+            <sphereGeometry args={[0.09, 10, 10]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.0} />
+          </mesh>
+        ))}
+      </group>
+
+      <Html position={[-1.5, 2.35, 0.4]} center distanceFactor={14}>
+        <div className="whitespace-nowrap rounded-lg bg-white/95 border border-indigo-200 px-2.5 py-1 text-[11px] font-mono text-indigo-950 shadow-md pointer-events-none">
+          <div className="font-bold">Shared Brain</div>
+          <div className="text-[10px] text-indigo-600">rules.md · PLAYBOOK.md ({fileCount} files)</div>
+        </div>
+      </Html>
+
+      {/* Director / Manager Desk (Admin Controller + YOU · APPROVER) */}
+      <group position={[2.2, 0, -0.2]}>
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.2, 0.1, 1.1]} />
+          <meshStandardMaterial color="#FFFFFF" />
+        </mesh>
+        <mesh position={[-0.4, 0.8, -0.28]}>
+          <boxGeometry args={[0.7, 0.45, 0.05]} />
+          <meshStandardMaterial color="#0F172A" emissive="#6366F1" emissiveIntensity={0.35} />
+        </mesh>
+        <mesh position={[0.4, 0.8, -0.28]}>
+          <boxGeometry args={[0.7, 0.45, 0.05]} />
+          <meshStandardMaterial color="#0F172A" emissive="#F59E0B" emissiveIntensity={0.35} />
+        </mesh>
+        <mesh position={[0, 0.45, 0.7]} castShadow>
+          <boxGeometry args={[0.62, 0.58, 0.55]} />
+          <meshStandardMaterial color="#4F46E5" />
+        </mesh>
+        <mesh ref={managerHeadRef} position={[0, 0.96, 0.6]} castShadow>
+          <sphereGeometry args={[0.22, 16, 16]} />
+          <meshStandardMaterial color="#FDBA74" />
+        </mesh>
+        <Html position={[0, 1.85, 0.1]} center distanceFactor={14}>
+          <div className="whitespace-nowrap rounded-lg bg-[#111827] border border-amber-500/60 px-3 py-1 text-[11px] font-mono text-white shadow-lg pointer-events-none">
+            <div className="font-bold text-amber-300">Director · Admin Controller</div>
+            <div className="text-[10px] text-slate-200">YOU · APPROVER — Waiting: {awaitingApproval}</div>
+          </div>
+        </Html>
+      </group>
+    </group>
+  );
+}
+
 function IsometricDesk({
   item,
   position,
@@ -144,6 +258,7 @@ function IsometricDesk({
   chairColor,
   ask,
   personaOn,
+  phaseOffset,
   onSelect,
 }: {
   item: OfficePipelineItem;
@@ -152,45 +267,54 @@ function IsometricDesk({
   chairColor: string;
   ask?: OfficeAskItem;
   personaOn: boolean;
+  phaseOffset: number;
   onSelect: () => void;
 }) {
+  const headRef = useRef<THREE.Mesh>(null);
+  const screenRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime() + phaseOffset;
+    if (headRef.current) {
+      headRef.current.position.y = item.paused ? 0.92 : 0.92 + Math.sin(t * 3.5) * 0.035;
+    }
+    if (screenRef.current) {
+      screenRef.current.emissiveIntensity = item.paused ? 0.05 : 0.25 + Math.sin(t * 4.0) * 0.1;
+    }
+  });
+
   const shortName = personaOn ? item.persona_name.split(" · ")[0] : item.playbook_id;
   const dotColor = item.paused ? "#EF4444" : ask ? "#F59E0B" : "#10B981";
 
   return (
     <group position={position} onClick={(e) => { e.stopPropagation(); onSelect(); }}>
-      {/* Clean White Desk */}
       <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
         <boxGeometry args={[1.9, 0.08, 1.05]} />
         <meshStandardMaterial color={selected ? "#DBEAFE" : "#FFFFFF"} />
       </mesh>
-      {/* Desk Legs */}
       {[[-0.85, 0.22, -0.45], [0.85, 0.22, -0.45], [-0.85, 0.22, 0.45], [0.85, 0.22, 0.45]].map((p, i) => (
         <mesh key={i} position={p as [number, number, number]}>
           <boxGeometry args={[0.06, 0.44, 0.06]} />
           <meshStandardMaterial color="#CBD5E1" />
         </mesh>
       ))}
-      {/* Dual Monitors */}
       <mesh position={[-0.35, 0.78, -0.25]} castShadow>
         <boxGeometry args={[0.65, 0.42, 0.05]} />
-        <meshStandardMaterial color="#1E293B" emissive="#3B82F6" emissiveIntensity={0.25} />
+        <meshStandardMaterial ref={screenRef} color="#1E293B" emissive="#3B82F6" emissiveIntensity={0.25} />
       </mesh>
       <mesh position={[0.35, 0.78, -0.25]} castShadow>
         <boxGeometry args={[0.65, 0.42, 0.05]} />
         <meshStandardMaterial color="#1E293B" emissive="#60A5FA" emissiveIntensity={0.2} />
       </mesh>
-      {/* Stylized Chair & Agent */}
       <mesh position={[0, 0.42, 0.65]} castShadow>
         <boxGeometry args={[0.55, 0.5, 0.5]} />
         <meshStandardMaterial color={chairColor} />
       </mesh>
-      <mesh position={[0, 0.92, 0.55]} castShadow>
+      <mesh ref={headRef} position={[0, 0.92, 0.55]} castShadow>
         <sphereGeometry args={[0.2, 16, 16]} />
         <meshStandardMaterial color="#FDBA74" />
       </mesh>
 
-      {/* Name Pill */}
       <Html position={[0, 1.45, 0.35]} center distanceFactor={15}>
         <button
           onClick={onSelect}
@@ -201,7 +325,6 @@ function IsometricDesk({
         </button>
       </Html>
 
-      {/* Dark Floating Action Callout (matches video) */}
       {ask && (
         <Html position={[0, 2.25, -0.1]} center distanceFactor={14}>
           <div
@@ -246,15 +369,22 @@ export default function Office3D({
     bank_reconciliation: "#10B981",
   };
 
+  const flowPath: [number, number, number][] = [
+    [-6.4, 0.12, -2.5],
+    [-4.2, 0.12, 1.2],
+    [-1.4, 0.12, 0.8],
+    [3.2, 0.12, 3.2],
+    [3.0, 0.12, -3.1],
+    [6.7, 0.12, -3.7],
+  ];
+
   return (
     <div className="relative h-[580px] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#F4F6FB] shadow-sm">
-      {/* Top-Left Telemetry Pill */}
       <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-[11px] font-mono text-slate-700 shadow-sm backdrop-blur">
         <div className="text-[#2563EB] font-semibold">BACK OFFICE FLOOR · $0.00 TOOLBOX</div>
         <div className="mt-0.5">MATCHED: <strong>{matchedCount}/{totalRecords} ({matchedPct}%)</strong> · SAVED: <strong className="text-emerald-600">-{pctSaved}%</strong></div>
       </div>
 
-      {/* Top-Right Camera & Room-Jump Pills */}
       <div className="absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1.5">
         <button
           onClick={() => setMode(mode === "overview" ? "walk" : "overview")}
@@ -281,18 +411,17 @@ export default function Office3D({
         </div>
       )}
 
-      <Canvas shadows camera={{ position: [13, 11.5, 13], fov: 36 }}>
+      <Canvas shadows camera={{ position: [15.5, 13.5, 15.5], fov: 33 }}>
         <color attach="background" args={["#F4F6FB"]} />
         <ambientLight intensity={0.85} />
         <directionalLight position={[10, 18, 10]} intensity={1.1} castShadow />
 
-        {/* Clean White Architectural Cutaway Floor */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
           <planeGeometry args={[20, 14]} />
           <meshStandardMaterial color="#FFFFFF" />
         </mesh>
 
-        {/* Pastel Zone Mats + Edge Labels (matches video) */}
+        {/* Pastel Zone Mats */}
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.2, 0.01, -0.5]}>
           <planeGeometry args={[5.5, 11]} />
           <meshStandardMaterial color="#EFF6FF" />
@@ -306,7 +435,7 @@ export default function Office3D({
           <meshStandardMaterial color="#ECFDF5" />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[4.5, 0.01, -3.5]}>
-          <planeGeometry args={[7.0, 5.5]} />
+          <planeGeometry args={[7.5, 5.5]} />
           <meshStandardMaterial color="#F5F3FF" />
         </mesh>
 
@@ -334,23 +463,26 @@ export default function Office3D({
           </div>
         </Html>
 
-        {/* Animated / Data Flow Lines */}
-        <Line points={[[-6.2, 0.05, -2.2], [-3.8, 0.05, 0.5], [-1.2, 0.05, 0.8], [3.2, 0.05, 3.2], [4.5, 0.05, -3.0]]} color="#60A5FA" lineWidth={2} />
+        {/* Animated Data Flow Lines & Moving Pulses */}
+        <Line points={flowPath} color="#60A5FA" lineWidth={2} />
+        <DataPulse points={flowPath} speed={0.22} offset={0.0} color="#3B82F6" />
+        <DataPulse points={flowPath} speed={0.22} offset={0.33} color="#F97316" />
+        <DataPulse points={flowPath} speed={0.22} offset={0.66} color="#10B981" />
 
-        {/* Glowing Receipt/Parsed Vault Cylinder */}
+        {/* Glowing Parsed Vault Cylinder */}
         <group position={[-4.2, 0, 1.2]}>
           <mesh position={[0, 0.65, 0]} castShadow>
             <cylinderGeometry args={[0.65, 0.65, 1.3, 24]} />
-            <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.4} />
+            <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.45} />
           </mesh>
-          <Html position={[0, 1.7, 0]} center distanceFactor={15}>
+          <Html position={[0, 1.75, 0]} center distanceFactor={15}>
             <div className="whitespace-nowrap rounded bg-white/95 border border-slate-200 px-2 py-0.5 text-[10px] font-mono text-slate-800 shadow-sm pointer-events-none">
               Parsed Vault · {totalRecords} records ({fileCount} files)
             </div>
           </Html>
         </group>
 
-        {/* Agent Desks */}
+        {/* Agent Desks with Running Animations */}
         {pipeline.map((item, idx) => (
           <IsometricDesk
             key={item.playbook_id}
@@ -360,41 +492,13 @@ export default function Office3D({
             chairColor={chairColors[item.playbook_id] ?? "#64748B"}
             ask={asks[idx]}
             personaOn={personaOn}
+            phaseOffset={idx * 1.4}
             onSelect={() => onSelectPlaybook(item.playbook_id)}
           />
         ))}
 
-        {/* Shared Brain Pedestal & Director / YOU · APPROVER */}
-        <group position={[4.5, 0, -2.8]}>
-          <mesh position={[-1.8, 0.25, 0.5]}>
-            <cylinderGeometry args={[0.85, 0.95, 0.5, 24]} />
-            <meshStandardMaterial color="#F1F5F9" />
-          </mesh>
-          <mesh position={[-1.8, 1.05, 0.5]}>
-            <icosahedronGeometry args={[0.5, 1]} />
-            <meshStandardMaterial color="#4F46E5" emissive="#6366F1" emissiveIntensity={0.55} wireframe />
-          </mesh>
-          <Html position={[-1.8, 1.9, 0.5]} center distanceFactor={15}>
-            <div className="whitespace-nowrap rounded bg-white/95 border border-indigo-200 px-2 py-0.5 text-[10px] font-mono text-indigo-900 shadow-sm pointer-events-none">
-              Shared Brain · rules.md &amp; PLAYBOOK.md
-            </div>
-          </Html>
-
-          {/* Admin Controller / YOU · APPROVER */}
-          <mesh position={[1.2, 0.45, -0.5]} castShadow>
-            <boxGeometry args={[2.0, 0.08, 1.0]} />
-            <meshStandardMaterial color="#FFFFFF" />
-          </mesh>
-          <mesh position={[1.2, 0.9, 0.2]}>
-            <sphereGeometry args={[0.22, 16, 16]} />
-            <meshStandardMaterial color="#1E293B" />
-          </mesh>
-          <Html position={[1.2, 1.75, -0.2]} center distanceFactor={14}>
-            <div className="whitespace-nowrap rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-mono font-bold text-white shadow pointer-events-none">
-              YOU · APPROVER — Waiting: {awaitingApproval}
-            </div>
-          </Html>
-        </group>
+        {/* Prominent Animated Shared Brain & Director / Manager */}
+        <SharedBrainAndManager awaitingApproval={awaitingApproval} fileCount={fileCount} />
 
         {mode === "overview" ? (
           <OrbitControls target={ROOM_PRESETS[room].target} enableDamping />
