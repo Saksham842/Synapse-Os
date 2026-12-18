@@ -7,16 +7,19 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
 
 from src.db import init_db
-from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT
+from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT, ensure_toolbox_paths
 from src.queen.back_office import run_back_office_queen
 from src.queue.cli_queue import approve_item, list_pending, reject_item
 from src.subsystems.trust import get_reputation, update_approval_ema
+
+ensure_toolbox_paths()
+from ingest_files import ingest_bank_csv, ingest_pdf
 
 app = FastAPI(title="SynapseOS v4.3 Operator Console API", version="4.3.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
@@ -226,6 +229,54 @@ def get_benchmarks() -> dict:
 def demo_run_batch() -> dict:
     summary = run_back_office_queen(workspace_dir=DEFAULT_WORKSPACE, db_path=DEFAULT_DB)
     return {"status": "completed", "summary": summary}
+
+
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+
+
+@app.post("/api/finance/ingest")
+async def finance_ingest(files: list[UploadFile] = File(...)) -> dict:
+    dropzone = DEFAULT_WORKSPACE / "inputs" / "dropzone"
+    dropzone.mkdir(parents=True, exist_ok=True)
+    auto_decided = 0
+    escalated = 0
+    ingested_files: list[str] = []
+
+    conn = init_db(DEFAULT_DB)
+    for uf in files:
+        fname = Path(uf.filename or "").name
+        ext = Path(fname).suffix.lower()
+        if ext not in (".pdf", ".csv"):
+            conn.close()
+            raise HTTPException(status_code=400, detail=f"Unsupported file type: {fname}")
+        content = await uf.read()
+        if len(content) > MAX_UPLOAD_BYTES:
+            conn.close()
+            raise HTTPException(status_code=413, detail=f"File too large: {fname}")
+        dest = dropzone / fname
+        dest.write_bytes(content)
+        ingested_files.append(fname)
+
+        if ext == ".pdf":
+            res = ingest_pdf(dest)
+            if res["needs_llm_or_human"]:
+                escalated += 1
+                conn.execute(
+                    """
+                    INSERT INTO approval_queue (task_id, record_id, severity, defect_tags, autonomy_level, decision)
+                    VALUES ('INGEST-DROPZONE', ?, 'HIGH', ?, 'human-assisted', 'pending')
+                    """,
+                    (res["record_id"], res.get("escalation_reason") or "needs_llm_or_human"),
+                )
+            else:
+                auto_decided += 1
+        else:
+            ingest_bank_csv(dest)
+
+    pending = len(list_pending(conn))
+    conn.commit()
+    conn.close()
+    return {"files": ingested_files, "auto_decided": auto_decided, "escalated": escalated, "pending_approvals": pending}
 
 
 @app.post("/api/approval/{item_id}/approve")

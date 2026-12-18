@@ -6,7 +6,8 @@
   "playbook": "PLAYBOOK.md",
   "toolbox": [
     "toolbox/parse_normalize.py",
-    "toolbox/verify_done_means.py"
+    "toolbox/verify_done_means.py",
+    "toolbox/ingest_files.py"
   ],
   "inputs": [
     "workspace/finance-ops/inputs/receipts.json",

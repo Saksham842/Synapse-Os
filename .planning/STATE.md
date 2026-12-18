@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-A Complete (Stages 0–3 built & verified)
+**Current focus:** Phase-B Real-World File Ingestion Complete (v1–v5 synthetic benchmarks untouched)
 
 ## Current Position
 
-Phase: 4 of 4 (Stage 3 — Operator Console & Digest UI) — COMPLETE
-Plan: 1 of 1 in Stage 3
-Status: All Phase-A stages (0–3) built and verified (`18 passed` pytest + `1 passed` Playwright E2E)
-Last activity: 2026-12-12 — Upgraded Stage 3 UI (`taste-skill`, `Inter` + `JetBrains Mono`, `1440x900` & `390px` Playwright verified), SSE telemetry, and `0-Login` webhook payload generator
+Phase: Phase-B Ingestion (Real-World PDF/CSV Dropzone & Pilot Runner) — COMPLETE
+Plan: 1 of 1 in Phase-B Ingestion
+Status: Phase-B file ingestion built & verified (`30 passed` in `pytest -v`, `scripts/doctor.py` `ok: true`)
+Last activity: 2026-12-18 — Built deterministic `$0.00` `ingest_files.py`, `scripts/run_pilot_dataset.py` (`--anonymize`), and `POST /api/finance/ingest` with strict fail-closed allow-list gating (`tests/test_phase_b_ingestion.py`)
 
 Progress: [██████████] 100%
 
