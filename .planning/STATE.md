@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-C Multi-Queen 3-Office Wiring Complete (`48 passed` pytest, `doctor.py` 9/9 `ok: true`, `7 passed` Playwright)
+**Current focus:** Phase-D 3D Multi-Room Office Complete (`48 passed` pytest, `9 passed` Playwright, `next build` clean)
 
 ## Current Position
 
-Phase: Phase-C Multi-Queen Coordinator & 3-Office UI — COMPLETE
-Plan: 1 of 1 in Phase-C Multi-Queen Wiring
-Status: All 3 live Queens wired under shared Nash Allocator & Bid-Honesty EMA (`48 passed` pytest, `7 passed` Playwright)
-Last activity: 2026-12-19 — Built `src/subsystems/multi_queen_coordinator.py`, upgraded `src/subsystems/trust.py` (`update_bid_honesty_ema`), ran `benchmarks/run_3queen_contention.py`, generalized `/api/console?queen=...` + `/api/overview` (3 live + 4 planned), updated `src/cli.py`, and verified 3-Queen UI switching in Playwright (`1440x900` & `390x844`)
+Phase: Phase-D (3D Multi-Room Office) — COMPLETE
+Plan: 1 of 1 in Phase-D 3D Office
+Status: Multi-room 3D Office built & verified (`9 passed` Playwright on `1440x900` & `390x844`, `48 passed` pytest)
+Last activity: 2026-12-19 — Upgraded `frontend/src/components/Office3D.tsx` and `frontend/src/app/page.tsx` with `#0B0D12/#13161D/#5B8DEF/#F59E0B` multi-room architectural floorplan, dynamic Live/Planned expansion wing, Second Brain Vault counts, dual camera + Room-Jump bar, shared dark-mode Inspector/Approval Queue drawer, and WebGL fallback
 
 Progress: [██████████] 100%
 

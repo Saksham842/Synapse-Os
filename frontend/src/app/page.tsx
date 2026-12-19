@@ -672,77 +672,89 @@ export default function OperatorConsolePage() {
             <div className="lg:col-span-2">
               <Office3D
                 pipeline={consoleData?.pipeline ?? []}
-                asks={consoleData?.asks ?? []}
+                liveQueens={(overview?.live_queens ?? (overview?.active_queen ? [overview.active_queen] : [])) as LiveQueen[]}
                 selectedPlaybook={selectedPlaybook}
                 onSelectPlaybook={setSelectedPlaybook}
+                onSelectQueen={(qid) => selectQueenConsole(qid)}
+                onFocusApprover={() => setStatusNotice(`YOU · APPROVER: ${overview?.awaiting_approval ?? 0} pending items in Approval Queue below.`)}
                 awaitingApproval={overview?.awaiting_approval ?? 0}
-                fileCount={consoleData?.file_tree?.length ?? 0}
-                totalRecords={consoleData?.nightly_kpi?.total ?? 100}
-                matchedCount={consoleData?.nightly_kpi?.matched ?? 100}
+                fileTree={consoleData?.file_tree ?? []}
                 matchedPct={consoleData?.nightly_kpi?.matched_pct ?? 100}
-                pctSaved={digest?.v2_savings?.pct_saved ?? 71.9}
                 personaOn={personaOn}
               />
             </div>
 
-            {/* Right-Side Slide-Over Inspector Drawer (matches video 00:11) */}
-            <div className="rounded-xl border border-slate-200 bg-white text-slate-900 p-4 space-y-3 shadow-sm">
-              <div className="text-[11px] font-mono text-slate-500">Floor &gt; Back Office &gt; {activeInspector ? (personaOn ? activeInspector.persona_name.split(" · ")[0] : activeInspector.playbook_id) : "Maya"}</div>
-              {activeInspector ? (
-                <div className="space-y-3 text-xs">
-                  <div className="flex items-center justify-between">
-                    <div className="font-bold text-base">{personaOn ? activeInspector.persona_name : activeInspector.playbook_id}</div>
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                      {activeInspector.paused ? "Paused" : "Working"}
-                    </span>
-                  </div>
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
-                    <div className="text-[10px] font-mono text-slate-500">DOING NOW</div>
-                    <div className="font-medium text-slate-800 mt-0.5">{activeInspector.doing_now}</div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 text-center font-mono text-[11px]">
-                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">PROCESSED</div><div className="font-bold text-sm">{activeInspector.stats_3.processed}</div></div>
-                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">MATCHED</div><div className="font-bold text-sm text-emerald-600">{activeInspector.stats_3.matched}</div></div>
-                    <div className="rounded bg-slate-50 border border-slate-200 p-2"><div className="text-slate-500 text-[10px]">FLAGGED</div><div className="font-bold text-sm text-amber-600">{activeInspector.stats_3.flagged}</div></div>
-                  </div>
-                  <div className="rounded-lg bg-slate-50 border border-slate-200 p-2.5">
-                    <div className="text-[10px] font-mono text-slate-500 mb-1">ACTIVITY, LAST 30 MINUTES</div>
-                    <svg viewBox="0 0 200 36" className="w-full h-9">
-                      <polyline fill="none" stroke="#2563EB" strokeWidth="2" points="0,28 30,22 60,25 90,14 120,18 150,8 180,12 200,6" />
-                    </svg>
-                  </div>
-                  <div className="font-mono text-[11px] text-slate-600">HANDS OFF TO: <span className="text-slate-900 font-semibold">{activeInspector.hands_off_to}</span></div>
-                  <div className="font-mono text-[11px] text-slate-600">TOOLS IN USE: <span className="text-slate-900">{activeInspector.tools_in_use.join(", ")}</span></div>
-                  <div className="space-y-1.5 pt-2 border-t border-slate-200">
-                    <label className="block text-[11px] font-medium text-slate-600">MESSAGE {personaOn ? activeInspector.persona_name.split(" · ")[0].toUpperCase() : activeInspector.playbook_id}</label>
-                    <input
-                      value={messageText}
-                      onChange={(e) => setMessageText(e.target.value)}
-                      placeholder="Propose PLAYBOOK.md rule change..."
-                      className="w-full rounded border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
-                    />
+            {/* Shared Dark-Mode Live Per-Person Inspector Drawer */}
+            <div className="rounded-lg border border-[#1F2430] bg-[#13161D] p-4 flex flex-col justify-between space-y-3">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                  <span>OVERVIEW &gt; 3D OFFICE</span>
+                  <span className="text-[#5B8DEF]">{activeInspector ? activeInspector.playbook_id : "receipt_scanner"}</span>
+                </div>
+                <h2 className="text-sm font-semibold">Live Per-Person Inspector Drawer</h2>
+                {activeInspector ? (
+                  <div className="space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <div className="font-semibold text-sm">{personaOn ? activeInspector.persona_name : activeInspector.playbook_id}</div>
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-mono ${activeInspector.paused ? "bg-red-500/20 text-[#EF4444]" : "bg-emerald-500/20 text-[#10B981]"}`}>
+                        {activeInspector.paused ? "PAUSED" : "ACTIVE"}
+                      </span>
+                    </div>
+                    <div className="rounded border border-[#1F2430] bg-[#0B0D12] p-2.5">
+                      <div className="text-[10px] font-mono text-slate-400">DOING NOW</div>
+                      <div className="text-[#10B981] mt-0.5">{activeInspector.doing_now}</div>
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5 text-center font-mono text-[11px]">
+                      <div className="rounded border border-[#1F2430] bg-[#0B0D12] p-1.5">IN: {activeInspector.stats_3.processed}</div>
+                      <div className="rounded border border-[#1F2430] bg-[#0B0D12] p-1.5 text-[#10B981]">OK: {activeInspector.stats_3.matched}</div>
+                      <div className="rounded border border-[#1F2430] bg-[#0B0D12] p-1.5 text-[#F59E0B]">ASK: {activeInspector.stats_3.flagged}</div>
+                    </div>
+                    <div className="font-mono text-[11px] text-slate-300">HANDS OFF TO: {activeInspector.hands_off_to}</div>
+                    <div className="font-mono text-[11px] text-slate-300">TOOLS IN USE: {activeInspector.tools_in_use.join(", ")}</div>
                     <div className="flex gap-2">
-                      <button onClick={() => sendManagerMessage(activeInspector.playbook_id)} className="rounded bg-blue-600 hover:bg-blue-700 px-3 py-1.5 font-medium text-white">Send</button>
-                      <button onClick={() => togglePause(activeInspector.playbook_id, activeInspector.paused)} className="rounded bg-slate-200 hover:bg-slate-300 px-3 py-1.5 font-medium text-slate-800">{activeInspector.paused ? "Resume" : "Pause"}</button>
+                      <button
+                        onClick={() => togglePause(activeInspector.playbook_id, activeInspector.paused)}
+                        className="rounded bg-amber-600 hover:bg-amber-500 px-3 py-1 font-medium text-white"
+                      >
+                        {activeInspector.paused ? "RESUME" : "PAUSE"}
+                      </button>
+                    </div>
+                    <div className="space-y-1.5 pt-2 border-t border-[#1F2430]">
+                      <label className="block text-slate-400">Manager-routed MESSAGE (proposes PLAYBOOK.md diff)</label>
+                      <input
+                        value={messageText}
+                        onChange={(e) => setMessageText(e.target.value)}
+                        placeholder="Propose PLAYBOOK.md rule change..."
+                        className="w-full rounded border border-[#1F2430] bg-[#0B0D12] px-2.5 py-1.5 text-xs text-[#E6EDF3]"
+                      />
+                      <button
+                        onClick={() => sendManagerMessage(activeInspector.playbook_id)}
+                        className="rounded bg-[#5B8DEF] hover:bg-blue-500 px-3 py-1 font-medium text-white"
+                      >
+                        Send MESSAGE
+                      </button>
                     </div>
                   </div>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
+              <div className="border-t border-[#1F2430] pt-2 text-xs font-mono text-[#10B981]">
+                STEP USD COST: $0.00 (deterministic toolbox/)
+              </div>
             </div>
           </div>
 
-          {/* Bottom Horizontal Asks Strip (matches video) */}
-          <div className="flex gap-3 overflow-x-auto pb-2">
-            {(consoleData?.asks ?? []).slice(0, 5).map((ask) => (
-              <div key={ask.id} className="min-w-[270px] rounded-xl border border-slate-200 bg-white p-3 text-slate-900 shadow-sm space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="font-bold text-amber-600">BACK OFFICE ASKS · {ask.severity}</span>
+          {/* Shared Dark-Mode Approval Queue Strip */}
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {(consoleData?.asks ?? []).slice(0, 6).map((ask) => (
+              <div key={ask.id} className="rounded-lg border border-[#1F2430] bg-[#13161D] p-3.5 text-xs space-y-2">
+                <div className="flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-[#F59E0B]">{ask.severity} · {ask.autonomy_level}</span>
                   <span className="text-slate-400">#{ask.id}</span>
                 </div>
-                <div className="text-xs font-medium">{ask.record_id}: {ask.defect_tags}</div>
+                <div className="font-medium text-[#E6EDF3]">{ask.record_id}: {ask.defect_tags}</div>
                 <div className="flex gap-2">
-                  <button onClick={() => decideAsk(ask.id, "approve")} className="rounded bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white">Decide &gt; Approve</button>
-                  <button onClick={() => decideAsk(ask.id, "reject")} className="rounded bg-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-800">Reject</button>
+                  <button onClick={() => decideAsk(ask.id, "approve")} className="rounded bg-[#5B8DEF] hover:bg-blue-500 px-2.5 py-1 font-medium text-white">Decide &gt; Approve</button>
+                  <button onClick={() => decideAsk(ask.id, "reject")} className="rounded bg-rose-700 hover:bg-rose-600 px-2.5 py-1 font-medium text-white">Reject</button>
                 </div>
               </div>
             ))}

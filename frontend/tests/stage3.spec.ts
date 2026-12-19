@@ -85,3 +85,31 @@ for (const vp of [
     expect(overflow).toBe(false);
   });
 }
+
+for (const vp of [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "mobile-390", width: 390, height: 844 },
+]) {
+  test(`Phase-D 3D Multi-Room Office HUD & Room-Jump (${vp.name})`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/");
+    await page.getByRole("button", { name: "3D Office" }).click();
+
+    await expect(page.getByText(/LIVE QUEENS:/)).toBeVisible();
+    await expect(page.getByText(/TOOLBOX STEPS: \$0\.00/)).toBeVisible();
+    await expect(page.getByText(/PENDING APPROVALS:/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Manager Office" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Finance Room" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Second Brain Vault" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Expansion Wing" })).toBeVisible();
+    await expect(page.getByText("PLANNED · NO LIVE TELEMETRY").first()).toBeVisible();
+    await expect(page.getByText("Live Per-Person Inspector Drawer")).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+    expect(errors).toEqual([]);
+  });
+}
