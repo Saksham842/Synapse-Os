@@ -26,3 +26,12 @@
 - **Upgraded vulnerable SynapseOS dependencies:** Updated `pypdf` (`6.14.2 -> 7.4.2`), `fastapi` (`0.135.3 -> 0.168.3`), `starlette` (`1.0.0 -> 1.11.2`), `python-dotenv` (`1.1.0 -> 1.2.4`), `pytest` (`8.4.2 -> 9.2.0`), and `cryptography` (`46.0.3 -> 51.0.1`), and pinned SynapseOS direct dependencies in `requirements.txt`.
 - **Signed `0-Login` Approval Webhook (`src/api/server.py`):** Added `POST /api/webhooks/approval-action` reusing `src/subsystems/federation.py` (`verify_envelope` + 30s `NonceCache`), rejecting unsigned/invalid/stale (`401`) and replayed (`409`) requests, and proposing `PLAYBOOK.md` diffs without auto-applying.
 - **`untangle-codebase` cleanup (`src/api/server.py`):** Extracted `_playbook_md_path`, `_diffs_dir`, and `_reject_and_propose` so `api_reject`, `webhook_approval_action`, and `api_message` share one path/diff/EMA helper without duplicating `PLAYBOOK.md` or `playbook_diffs/` path logic.
+
+---
+
+**Branch:** `chore/phase-c-audit` (Phase-C Final Audit)
+**Scope:** `src/queen/`, `docs/SECURITY-AUDIT.md`, `README.md`
+
+## 5. Phase-C `/ponytail-review` & `untangle-codebase`
+- **Shared Queen runner helper (`src/queen/_common.py`):** Extracted `start_queen_task` (enforcing `MAX_REFLECTION_RETRIES = 2` and `autonomy_level = 'human-assisted'`) and `finalize_queen_task` (queuing `approval_queue` items with `queen_id`, logging `agent_runs`, and reading `get_reputation`) shared by `back_office.py`, `sales_ops.py`, and `marketing_ops.py`.
+- **Preserved invariants:** Zero changes to CVXPY Nash Bargaining math (`src/subsystems/allocator.py`), EMA Trust formulas (`src/subsystems/trust.py`), HMAC federation (`src/subsystems/federation.py`), or any allow-list fail-closed `toolbox/` rules.

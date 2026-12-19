@@ -41,12 +41,26 @@
 | `proportional` | 6.4753 [6.0372, 6.9133] | 7.9735 [7.2066, 8.7405] | 0.83 |
 | `fcfs` | 13.6078 [12.7259, 14.4897] | 46.6042 [44.9581, 48.2502] | 1.0 |
 
+### 5. Phase-C Live 3-Queen Contention (`300` Instances, `F_max=55.0`)
+| Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
+| --- | --- | --- | --- |
+| `nash` | 10.0816 [10.0172, 10.1459] | 5.9053 [5.2649, 6.5457] | — |
+| `equal` | 10.0833 [10.0833, 10.0833] | 9.2562 [8.6662, 9.8462] | 0.1433 |
+| `proportional` | 10.4503 [10.4108, 10.4898] | 6.2758 [5.6232, 6.9284] | 0.7467 |
+| `fcfs` | 10.9220 [10.7827, 11.0613] | 13.1205 [11.269, 14.9721] | 0.7433 |
+
+### 6. Phase-C Sales Ops & Marketing Swarm Hold-Out Results
+| Queen | Auto-Decided (V1) | Escalated (V1) | V1 Confident-Wrong | Hold-Out Confident-Wrong | Hold-Out Escalation Recall | LLM Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sales_ops` | 48 | 12 | 0 | 0 | 1.0 | $0.00 |
+| `marketing_ops` | 48 | 12 | 0 | 0 | 1.0 | $0.00 |
+
 ## Limitations
 - **Synthetic data:** All Phase-A benchmarks (`v1`–`v5`) use generated synthetic SMB records; no external dollar-savings claims are made prior to real/pilot dataset validation.
 - **Single-run LLM metrics (`n=1`):** Live Groq baseline and ablation runs in the tables above are single runs (`n=1`); multi-trial `n=3` loops hit Groq `429` rate-limit backoff.
 - **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
 - **HMAC federation (not asymmetric):** Inter-Queen envelopes use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
-- **6 Queens planned only:** Only Back Office is wired in Phase-A; the remaining 6 Queens in the Stage 3 UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
+- **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live in Phase-C; the remaining 4 Queens in the UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification
 
