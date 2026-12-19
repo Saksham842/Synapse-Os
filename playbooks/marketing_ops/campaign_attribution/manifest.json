@@ -1,0 +1,18 @@
+{
+  "name": "campaign_attribution",
+  "department": "marketing_ops",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/attribute_utm.py"
+  ],
+  "inputs": [
+    "workspace/marketing-ops/inputs/marketing_v1.json",
+    "workspace/sales-ops/qualified/qualified_leads.json",
+    "workspace/marketing-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/marketing-ops/attribution/utm_attribution.json"
+  ]
+}

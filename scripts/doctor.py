@@ -10,6 +10,7 @@ REQUIRED_SECTIONS = ("## GOAL", "## STEPS", "## RULES", "## DONE MEANS")
 EXPECTED_PLAYBOOKS: dict[str, tuple[str, ...]] = {
     "back_office": ("receipt_scanner", "expense_reconciler", "bank_reconciliation"),
     "sales_ops": ("lead_qualifier", "proposal_drafter", "crm_hygiene"),
+    "marketing_ops": ("seo_geo_auditor", "content_brief_builder", "campaign_attribution"),
 }
 
 

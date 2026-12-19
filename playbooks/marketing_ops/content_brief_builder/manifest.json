@@ -1,0 +1,17 @@
+{
+  "name": "content_brief_builder",
+  "department": "marketing_ops",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/build_outline.py"
+  ],
+  "inputs": [
+    "workspace/marketing-ops/inputs/marketing_v1.json",
+    "workspace/marketing-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/marketing-ops/briefs/content_briefs.json"
+  ]
+}

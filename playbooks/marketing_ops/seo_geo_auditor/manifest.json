@@ -1,0 +1,17 @@
+{
+  "name": "seo_geo_auditor",
+  "department": "marketing_ops",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/audit_page.py"
+  ],
+  "inputs": [
+    "workspace/marketing-ops/inputs/marketing_v1.json",
+    "workspace/marketing-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/marketing-ops/audits/seo_geo_audits.json"
+  ]
+}

@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-C Office #2 (Sales Ops Queen) Complete (`39 passed` pytest, `doctor.py` 6/6 `ok: true`)
+**Current focus:** Phase-C Office #3 (Marketing Swarm Queen) Complete (`45 passed` pytest, `doctor.py` 9/9 `ok: true`)
 
 ## Current Position
 
-Phase: Phase-C Office #2 (Sales Ops Queen) — COMPLETE
-Plan: 1 of 1 in Phase-C Sales Ops
-Status: Sales Ops Queen built & verified (`39 passed` in `pytest -v`, `scripts/doctor.py` `ok: true` on 6 playbooks)
-Last activity: 2026-12-19 — Cloned Back Office architecture into `workspace/sales-ops/`, `playbooks/sales_ops/` (`lead_qualifier`, `proposal_drafter`, `crm_hygiene`), `src/queen/sales_ops.py` (`queen_id='sales_ops'`), and `scripts/generate_sales_fixtures.py` (`SYNTHETIC_SALES_V1_60` + `SYNTHETIC_SALES_HOLDOUT_30`)
+Phase: Phase-C Office #3 (Marketing Swarm Queen) — COMPLETE
+Plan: 1 of 1 in Phase-C Marketing Ops
+Status: Marketing Queen built & verified (`45 passed` in `pytest -v`, `scripts/doctor.py` `ok: true` on 9 playbooks)
+Last activity: 2026-12-19 — Built `workspace/marketing-ops/`, `playbooks/marketing_ops/` (`seo_geo_auditor`, `content_brief_builder`, `campaign_attribution`), `src/queen/marketing_ops.py` (read-only Sales Ops attribution, `queen_id='marketing_ops'`), and `scripts/generate_marketing_fixtures.py` (`SYNTHETIC_MARKETING_V1_60` + `SYNTHETIC_MARKETING_HOLDOUT_30`)
 
 Progress: [██████████] 100%
 
