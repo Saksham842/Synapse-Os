@@ -1,0 +1,17 @@
+{
+  "name": "proposal_drafter",
+  "department": "sales_ops",
+  "version": "4.3.0",
+  "autonomy_level": "human-assisted",
+  "playbook": "PLAYBOOK.md",
+  "toolbox": [
+    "toolbox/assemble_quote.py"
+  ],
+  "inputs": [
+    "workspace/sales-ops/inputs/sales_v1.json",
+    "workspace/sales-ops/company/rules.md"
+  ],
+  "outputs": [
+    "workspace/sales-ops/proposals/draft_proposals.json"
+  ]
+}

@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS reputation (
 
 CREATE TABLE IF NOT EXISTS approval_queue (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    queen_id TEXT NOT NULL DEFAULT 'back_office',
     task_id TEXT NOT NULL,
     record_id TEXT NOT NULL,
     severity TEXT NOT NULL CHECK (severity IN ('CRITICAL', 'HIGH')),
@@ -56,5 +57,8 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(db_path)
     conn.executescript(SCHEMA_SQL)
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(approval_queue)").fetchall()}
+    if "queen_id" not in cols:
+        conn.execute("ALTER TABLE approval_queue ADD COLUMN queen_id TEXT NOT NULL DEFAULT 'back_office'")
     conn.commit()
     return conn

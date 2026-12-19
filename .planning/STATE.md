@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-B Real-World File Ingestion Complete (v1–v5 synthetic benchmarks untouched)
+**Current focus:** Phase-C Office #2 (Sales Ops Queen) Complete (`39 passed` pytest, `doctor.py` 6/6 `ok: true`)
 
 ## Current Position
 
-Phase: Phase-B Ingestion (Real-World PDF/CSV Dropzone & Pilot Runner) — COMPLETE
-Plan: 1 of 1 in Phase-B Ingestion
-Status: Phase-B file ingestion built & verified (`30 passed` in `pytest -v`, `scripts/doctor.py` `ok: true`)
-Last activity: 2026-12-18 — Built deterministic `$0.00` `ingest_files.py`, `scripts/run_pilot_dataset.py` (`--anonymize`), and `POST /api/finance/ingest` with strict fail-closed allow-list gating (`tests/test_phase_b_ingestion.py`)
+Phase: Phase-C Office #2 (Sales Ops Queen) — COMPLETE
+Plan: 1 of 1 in Phase-C Sales Ops
+Status: Sales Ops Queen built & verified (`39 passed` in `pytest -v`, `scripts/doctor.py` `ok: true` on 6 playbooks)
+Last activity: 2026-12-19 — Cloned Back Office architecture into `workspace/sales-ops/`, `playbooks/sales_ops/` (`lead_qualifier`, `proposal_drafter`, `crm_hygiene`), `src/queen/sales_ops.py` (`queen_id='sales_ops'`), and `scripts/generate_sales_fixtures.py` (`SYNTHETIC_SALES_V1_60` + `SYNTHETIC_SALES_HOLDOUT_30`)
 
 Progress: [██████████] 100%
 
