@@ -8,6 +8,7 @@ const Office3D = dynamic(() => import("../components/Office3D"), { ssr: false })
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 type PlannedQueen = { id: string; name: string; workers: number; status: string };
+type LiveQueen = { id: string; name: string; autonomy_ceiling: string; playbooks_active: number; awaiting_approval: number; status: string };
 type PipelineItem = {
   playbook_id: string;
   persona_name: string;
@@ -26,15 +27,19 @@ type V2Savings = { baseline_usd: number; routed_usd: number; usd_saved: number; 
 type OverviewData = {
   approver_node: string;
   awaiting_approval: number;
-  active_queen: { id: string; name: string; autonomy_ceiling: string; playbooks_active: number; awaiting_approval: number; status: string };
+  active_queen: LiveQueen;
+  live_queens?: LiveQueen[];
   planned_queens: PlannedQueen[];
 };
 
 type ConsoleData = {
+  queen_id?: string;
+  queen_name?: string;
   connected_tools: string[];
   autonomy_ceiling: string;
   usd_saved_vs_baseline?: number;
   v2_savings?: V2Savings;
+  allocator_share?: { allocated: number; f_max: number; pct: number };
   pipeline: PipelineItem[];
   file_tree: string[];
   nightly_match: NightlyRow[];
@@ -87,6 +92,7 @@ type BenchmarksData = {
 
 export default function OperatorConsolePage() {
   const [tab, setTab] = useState<"overview" | "console" | "benchmarks" | "digest" | "office3d">("overview");
+  const [selectedQueen, setSelectedQueen] = useState<"back_office" | "sales_ops" | "marketing_ops">("back_office");
   const [personaOn, setPersonaOn] = useState(true);
   const [selectedPlaybook, setSelectedPlaybook] = useState<string>("receipt_scanner");
   const [messageText, setMessageText] = useState("");
@@ -98,21 +104,30 @@ export default function OperatorConsolePage() {
   const [digest, setDigest] = useState<DigestData | null>(null);
   const [benchmarks, setBenchmarks] = useState<BenchmarksData | null>(null);
 
-  async function loadAll() {
+  async function loadAll(queenId: string = selectedQueen) {
     try {
       const [ov, co, dg, bm] = await Promise.all([
         fetch(`${API_BASE}/api/overview`).then((r) => r.json()),
-        fetch(`${API_BASE}/api/console`).then((r) => r.json()),
+        fetch(`${API_BASE}/api/console?queen=${queenId}`).then((r) => r.json()),
         fetch(`${API_BASE}/api/digest`).then((r) => r.json()),
         fetch(`${API_BASE}/api/benchmarks`).then((r) => r.json()),
       ]);
       setOverview(ov);
       setConsoleData(co);
+      if (co?.pipeline?.length && !co.pipeline.some((p: PipelineItem) => p.playbook_id === selectedPlaybook)) {
+        setSelectedPlaybook(co.pipeline[0].playbook_id);
+      }
       setDigest(dg);
       setBenchmarks(bm);
     } catch {
       // Keep UI usable when API is offline
     }
+  }
+
+  async function selectQueenConsole(queenId: "back_office" | "sales_ops" | "marketing_ops") {
+    setSelectedQueen(queenId);
+    setTab("console");
+    await loadAll(queenId);
   }
 
   useEffect(() => {
@@ -301,7 +316,30 @@ export default function OperatorConsolePage() {
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-300">7-Queen Workforce Map — Remaining 6 Department Queens</h3>
+            <h3 className="mb-3 text-sm font-semibold text-emerald-300">Live Department Queens (3 Active · Shared Nash Allocator)</h3>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(overview?.live_queens ?? [overview?.active_queen].filter(Boolean)).map((q) => (
+                q && (
+                  <button
+                    key={q.id}
+                    onClick={() => selectQueenConsole(q.id as "back_office" | "sales_ops" | "marketing_ops")}
+                    className="text-left rounded-lg border border-emerald-500/40 bg-[#13161D] p-4 transition-transform hover:-translate-y-0.5 hover:border-emerald-400"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-mono">
+                      <span className="text-emerald-400">LIVE · {q.status}</span>
+                      <span>{q.autonomy_ceiling}</span>
+                    </div>
+                    <div className="mt-1 font-semibold">{q.name}</div>
+                    <div className="mt-1 text-xs text-slate-300">{q.playbooks_active} Playbooks · {q.awaiting_approval} awaiting approval</div>
+                    <div className="mt-2 text-xs text-[#5B8DEF]">Open {q.name} →</div>
+                  </button>
+                )
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <h3 className="mb-3 text-sm font-semibold text-slate-300">7-Queen Workforce Map — Remaining 4 Planned Queens</h3>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {(overview?.planned_queens ?? []).map((q) => (
                 <div key={q.id} className="rounded-lg border border-slate-800 bg-[#13161D] p-4">
@@ -317,13 +355,33 @@ export default function OperatorConsolePage() {
 
       {tab === "console" && (
         <section className="space-y-6">
-          <div className="rounded bg-[#13161D] border border-slate-800 px-4 py-2.5 text-xs font-mono text-slate-300">
-            BACK OFFICE · ADMIN CONTROLLER · CONNECTED TO {(consoleData?.connected_tools ?? ["QuickBooks", "Stripe", "Plaid"]).map((t) => `[${t}]`).join(" ")} · CAP: HUMAN-ASSISTED
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded bg-[#13161D] border border-slate-800 px-4 py-2.5 text-xs font-mono text-slate-300">
+            <div>
+              {(consoleData?.queen_name ?? "BACK OFFICE · ADMIN CONTROLLER").toUpperCase()} · CONNECTED TO {(consoleData?.connected_tools ?? ["QuickBooks", "Stripe", "Plaid"]).map((t) => `[${t}]`).join(" ")} · CAP: HUMAN-ASSISTED
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["back_office", "sales_ops", "marketing_ops"] as const).map((qid) => (
+                <button
+                  key={qid}
+                  onClick={() => selectQueenConsole(qid)}
+                  className={`rounded px-2 py-1 text-[11px] ${selectedQueen === qid ? "bg-[#5B8DEF] text-white" : "bg-[#0B0D12] text-slate-300 hover:bg-slate-800"}`}
+                >
+                  {qid === "back_office" ? "Back Office" : qid === "sales_ops" ? "Sales Ops" : "Marketing Swarm"}
+                </button>
+              ))}
+              {consoleData?.allocator_share && (
+                <span className="rounded bg-[#0B0D12] border border-slate-700 px-2 py-1 text-[11px] text-sky-300">
+                  ALLOCATOR: {consoleData.allocator_share.allocated.toFixed(2)} / {consoleData.allocator_share.f_max} ({consoleData.allocator_share.pct}%)
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="grid gap-4 lg:grid-cols-3">
             <div className="rounded-lg border border-slate-800 bg-[#13161D] p-4 space-y-2.5">
-              <h2 className="text-sm font-semibold">1. Pipeline (Admin Controller)</h2>
+              <h2 className="text-sm font-semibold">
+                {selectedQueen === "back_office" ? "1. Pipeline (Admin Controller)" : `1. Pipeline (${consoleData?.queen_name ?? selectedQueen})`}
+              </h2>
               {(consoleData?.pipeline ?? []).map((p) => (
                 <button
                   key={p.playbook_id}

@@ -20,7 +20,8 @@ def test_overview_marks_six_unwired_queens_planned() -> None:
     assert res.status_code == 200
     data = res.json()
     assert data["approver_node"] == "YOU · APPROVER"
-    assert len(data["planned_queens"]) == 6
+    assert len(data["live_queens"]) == 3
+    assert len(data["planned_queens"]) == 4
     assert all(q["status"] == "PLANNED / ILLUSTRATIVE NUMBERS" for q in data["planned_queens"])
 
 

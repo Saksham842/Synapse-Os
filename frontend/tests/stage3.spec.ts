@@ -62,3 +62,26 @@ for (const vp of [
     expect(overflow).toBe(false);
   });
 }
+
+for (const vp of [
+  { name: "desktop-1440", width: 1440, height: 900 },
+  { name: "mobile-390", width: 390, height: 844 },
+]) {
+  test(`Phase-C 3-Queen Console switching (${vp.name})`, async ({ page }) => {
+    await page.setViewportSize({ width: vp.width, height: vp.height });
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /Open Sales Ops Queen/ }).click();
+    await expect(page.getByText("1. Pipeline (Sales Ops Queen)")).toBeVisible();
+    await expect(page.getByText(/ALLOCATOR:/)).toBeVisible();
+
+    await page.getByRole("button", { name: "Marketing Swarm" }).click();
+    await expect(page.getByText("1. Pipeline (Marketing Swarm Queen)")).toBeVisible();
+
+    await page.getByRole("button", { name: "Back Office", exact: true }).click();
+    await expect(page.getByText("1. Pipeline (Admin Controller)")).toBeVisible();
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+  });
+}

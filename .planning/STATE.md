@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-C Office #3 (Marketing Swarm Queen) Complete (`45 passed` pytest, `doctor.py` 9/9 `ok: true`)
+**Current focus:** Phase-C Multi-Queen 3-Office Wiring Complete (`48 passed` pytest, `doctor.py` 9/9 `ok: true`, `7 passed` Playwright)
 
 ## Current Position
 
-Phase: Phase-C Office #3 (Marketing Swarm Queen) — COMPLETE
-Plan: 1 of 1 in Phase-C Marketing Ops
-Status: Marketing Queen built & verified (`45 passed` in `pytest -v`, `scripts/doctor.py` `ok: true` on 9 playbooks)
-Last activity: 2026-12-19 — Built `workspace/marketing-ops/`, `playbooks/marketing_ops/` (`seo_geo_auditor`, `content_brief_builder`, `campaign_attribution`), `src/queen/marketing_ops.py` (read-only Sales Ops attribution, `queen_id='marketing_ops'`), and `scripts/generate_marketing_fixtures.py` (`SYNTHETIC_MARKETING_V1_60` + `SYNTHETIC_MARKETING_HOLDOUT_30`)
+Phase: Phase-C Multi-Queen Coordinator & 3-Office UI — COMPLETE
+Plan: 1 of 1 in Phase-C Multi-Queen Wiring
+Status: All 3 live Queens wired under shared Nash Allocator & Bid-Honesty EMA (`48 passed` pytest, `7 passed` Playwright)
+Last activity: 2026-12-19 — Built `src/subsystems/multi_queen_coordinator.py`, upgraded `src/subsystems/trust.py` (`update_bid_honesty_ema`), ran `benchmarks/run_3queen_contention.py`, generalized `/api/console?queen=...` + `/api/overview` (3 live + 4 planned), updated `src/cli.py`, and verified 3-Queen UI switching in Playwright (`1440x900` & `390x844`)
 
 Progress: [██████████] 100%
 

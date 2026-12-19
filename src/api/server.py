@@ -15,6 +15,8 @@ from pydantic import BaseModel
 from src.db import init_db
 from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT, ensure_toolbox_paths
 from src.queen.back_office import run_back_office_queen
+from src.queen.marketing_ops import DEFAULT_MARKETING_WORKSPACE
+from src.queen.sales_ops import DEFAULT_SALES_WORKSPACE
 from src.queue.cli_queue import approve_item, list_pending, reject_item
 from src.subsystems.federation import NonceCache, verify_envelope
 from src.subsystems.trust import get_reputation, update_approval_ema
@@ -26,9 +28,7 @@ app = FastAPI(title="SynapseOS v4.3 Operator Console API", version="4.3.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 UNWIRED_QUEENS = [
-    {"id": "sales_queen", "name": "Sales Orchestrator", "workers": 16, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
     {"id": "deals_queen", "name": "Pipeline Commander", "workers": 17, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
-    {"id": "marketing_queen", "name": "Campaign Director", "workers": 16, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
     {"id": "operations_queen", "name": "Delivery Master", "workers": 13, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
     {"id": "intelligence_queen", "name": "Research Nexus", "workers": 12, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
     {"id": "customer_queen", "name": "Success Orchestrator", "workers": 10, "status": "PLANNED / ILLUSTRATIVE NUMBERS"},
@@ -38,6 +38,48 @@ PERSONA_MAP = {
     "receipt_scanner": "Maya · Receipt Scanner",
     "expense_reconciler": "Rohan · Expense Reconciler",
     "bank_reconciliation": "Priya · Bank Reconciliation",
+    "lead_qualifier": "Arjun · Lead Qualifier",
+    "proposal_drafter": "Elena · Proposal Drafter",
+    "crm_hygiene": "Devon · CRM Hygiene",
+    "seo_geo_auditor": "Nadia · SEO/GEO Auditor",
+    "content_brief_builder": "Sam · Content Briefs",
+    "campaign_attribution": "Tara · UTM Attribution",
+}
+
+QUEEN_CONFIG = {
+    "back_office": {
+        "name": "Admin Controller (Back Office)",
+        "dept": "back_office",
+        "workspace": DEFAULT_WORKSPACE,
+        "tools": ["QuickBooks", "Stripe", "Plaid"],
+        "playbooks": [
+            ("receipt_scanner", "expense_reconciler", ["parse_normalize.py", "verify_done_means.py"]),
+            ("expense_reconciler", "bank_reconciliation", ["exact_match.py", "cost_leak_check.py"]),
+            ("bank_reconciliation", "approval_queue (human-assisted)", ["bank_match.py", "recheck_open_items.py"]),
+        ],
+    },
+    "sales_ops": {
+        "name": "Sales Ops Queen",
+        "dept": "sales_ops",
+        "workspace": DEFAULT_SALES_WORKSPACE,
+        "tools": ["HubSpot", "Salesforce", "DocuSign"],
+        "playbooks": [
+            ("lead_qualifier", "proposal_drafter", ["score_lead.py"]),
+            ("proposal_drafter", "crm_hygiene", ["assemble_quote.py"]),
+            ("crm_hygiene", "approval_queue (human-assisted)", ["detect_crm_issues.py"]),
+        ],
+    },
+    "marketing_ops": {
+        "name": "Marketing Swarm Queen",
+        "dept": "marketing_ops",
+        "workspace": DEFAULT_MARKETING_WORKSPACE,
+        "tools": ["GA4", "Search Console", "Webflow"],
+        "playbooks": [
+            ("seo_geo_auditor", "content_brief_builder", ["audit_page.py"]),
+            ("content_brief_builder", "campaign_attribution", ["build_outline.py"]),
+            ("campaign_attribution", "approval_queue (human-assisted)", ["attribute_utm.py"]),
+        ],
+    },
 }
 
 _PAUSED_PLAYBOOKS: set[str] = set()
@@ -91,6 +133,8 @@ def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAUL
     bank = _load_json(workspace_dir / "reconciled" / "bank_matches.json", {"matched": []})
     sav = _v2_savings_summary()
 
+    sales_qual = _load_json(DEFAULT_SALES_WORKSPACE / "qualified" / "qualified_leads.json", {"records": []})
+    mkt_audits = _load_json(DEFAULT_MARKETING_WORKSPACE / "audits" / "seo_geo_audits.json", {"records": []})
     return {
         "digest_time": "07:00 AM",
         "benchmark_label": sav["label"],
@@ -98,6 +142,11 @@ def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAUL
         "what_went_out": {
             "expense_matched": len(expense.get("matched", [])),
             "bank_matched": len(bank.get("matched", [])),
+        },
+        "live_offices": {
+            "back_office": {"in": len(parsed.get("records", [])), "matched": len(bank.get("matched", []))},
+            "sales_ops": {"auto_decided": len(sales_qual.get("records", []))},
+            "marketing_ops": {"auto_decided": len(mkt_audits.get("records", []))},
         },
         "what_needs_your_yes": len(pending),
         "usd_saved_vs_baseline": sav["usd_saved"],
@@ -111,56 +160,98 @@ def build_digest(workspace_dir: Path = DEFAULT_WORKSPACE, db_path: Path = DEFAUL
     }
 
 
+def _pending_by_queen(conn) -> dict[str, list[dict]]:
+    rows = conn.execute(
+        "SELECT id, queen_id, record_id, severity, defect_tags, autonomy_level FROM approval_queue WHERE decision = 'pending' ORDER BY id ASC"
+    ).fetchall()
+    grouped: dict[str, list[dict]] = {"back_office": [], "sales_ops": [], "marketing_ops": []}
+    for r in rows:
+        item = {"id": r[0], "queen_id": r[1], "record_id": r[2], "severity": r[3], "defect_tags": r[4], "autonomy_level": r[5]}
+        grouped.setdefault(r[1], []).append(item)
+    return grouped
+
+
 @app.get("/api/overview")
 def get_overview() -> dict:
     conn = init_db(DEFAULT_DB)
     pending = list_pending(conn)
+    by_queen = _pending_by_queen(conn)
     conn.close()
+    live_queens = [
+        {
+            "id": qid,
+            "name": cfg["name"],
+            "autonomy_ceiling": "human-assisted",
+            "playbooks_active": len(cfg["playbooks"]),
+            "awaiting_approval": len(by_queen.get(qid, [])),
+            "status": "LIVE",
+        }
+        for qid, cfg in QUEEN_CONFIG.items()
+    ]
     return {
         "approver_node": "YOU · APPROVER",
         "awaiting_approval": len(pending),
-        "active_queen": {
-            "id": "back_office_queen",
-            "name": "Admin Controller (Back Office)",
-            "autonomy_ceiling": "human-assisted",
-            "playbooks_active": 3,
-            "awaiting_approval": len(pending),
-            "status": "LIVE",
-        },
+        "active_queen": live_queens[0],
+        "live_queens": live_queens,
         "planned_queens": UNWIRED_QUEENS,
     }
 
 
 @app.get("/api/console")
-def get_console() -> dict:
+def get_console(queen: str = "back_office") -> dict:
+    if queen not in QUEEN_CONFIG:
+        raise HTTPException(status_code=404, detail=f"Unknown queen: {queen}")
+    cfg = QUEEN_CONFIG[queen]
+    ws: Path = cfg["workspace"]
+
     conn = init_db(DEFAULT_DB)
-    pending = list_pending(conn)
-    reps = {pb: get_reputation(conn, pb) for pb in PERSONA_MAP}
+    by_queen = _pending_by_queen(conn)
+    asks = by_queen.get(queen, [])
+    reps = {pb: get_reputation(conn, pb) for pb, _, _ in cfg["playbooks"]}
     conn.close()
 
-    parsed = _load_json(DEFAULT_WORKSPACE / "parsed" / "parsed_receipts.json", {"records": []})["records"]
-    expense = _load_json(DEFAULT_WORKSPACE / "reconciled" / "expense_matches.json", {"matched": []})["matched"]
-    bank = _load_json(DEFAULT_WORKSPACE / "reconciled" / "bank_matches.json", {"matched": []})["matched"]
+    if queen == "back_office":
+        parsed = _load_json(ws / "parsed" / "parsed_receipts.json", {"records": []})["records"]
+        expense = _load_json(ws / "reconciled" / "expense_matches.json", {"matched": []})["matched"]
+        bank = _load_json(ws / "reconciled" / "bank_matches.json", {"matched": []})["matched"]
+        exp_ids = {m["record_id"] for m in expense}
+        bnk_ids = {m["record_id"] for m in bank}
+        nightly_match = [
+            {"record_id": r["record_id"], "vendor": r["vendor_normalized"], "total": r["total"], "expense_matched": r["record_id"] in exp_ids, "bank_matched": r["record_id"] in bnk_ids}
+            for r in parsed[:25]
+        ]
+        total_recs = len(parsed)
+        matched_count = len(bank)
+    elif queen == "sales_ops":
+        v1 = _load_json(ws / "inputs" / "sales_v1.json", {"records": []})["records"]
+        qual = _load_json(ws / "qualified" / "qualified_leads.json", {"records": []})["records"]
+        prop = _load_json(ws / "proposals" / "draft_proposals.json", {"records": []})["records"]
+        q_ids = {r["record_id"] for r in qual}
+        p_ids = {r["record_id"] for r in prop}
+        nightly_match = [
+            {"record_id": r["record_id"], "vendor": r["account"], "total": r["budget_usd"], "expense_matched": r["record_id"] in q_ids, "bank_matched": r["record_id"] in p_ids}
+            for r in v1[:25]
+        ]
+        total_recs = len(v1)
+        matched_count = len(qual)
+    else:
+        v1 = _load_json(ws / "inputs" / "marketing_v1.json", {"records": []})["records"]
+        aud = _load_json(ws / "audits" / "seo_geo_audits.json", {"records": []})["records"]
+        attr = _load_json(ws / "attribution" / "utm_attribution.json", {"records": []})["records"]
+        a_ids = {r["record_id"] for r in aud}
+        u_ids = {r["record_id"] for r in attr}
+        nightly_match = [
+            {"record_id": r["record_id"], "vendor": r["utm_source"], "total": 0.0, "expense_matched": r["record_id"] in a_ids, "bank_matched": r["record_id"] in u_ids}
+            for r in v1[:25]
+        ]
+        total_recs = len(v1)
+        matched_count = len(aud)
 
-    exp_ids = {m["record_id"] for m in expense}
-    bnk_ids = {m["record_id"] for m in bank}
-    nightly_match = [
-        {
-            "record_id": r["record_id"],
-            "vendor": r["vendor_normalized"],
-            "total": r["total"],
-            "expense_matched": r["record_id"] in exp_ids,
-            "bank_matched": r["record_id"] in bnk_ids,
-        }
-        for r in parsed[:25]
-    ]
-
-    file_tree = [
-        str(p.relative_to(DEFAULT_WORKSPACE)).replace("\\", "/")
-        for p in sorted(DEFAULT_WORKSPACE.rglob("*"))
-        if p.is_file() and p.name != ".gitkeep"
-    ]
-
+    file_tree = (
+        [str(p.relative_to(ws)).replace("\\", "/") for p in sorted(ws.rglob("*")) if p.is_file() and p.name != ".gitkeep"]
+        if ws.exists()
+        else []
+    )
     pipeline = [
         {
             "playbook_id": pb,
@@ -169,44 +260,33 @@ def get_console() -> dict:
             "paused": pb in _PAUSED_PLAYBOOKS,
             "reputation_ema": reps[pb],
             "cost_usd": 0.0,
-            "hands_off_to": (
-                "expense_reconciler" if pb == "receipt_scanner"
-                else "bank_reconciliation" if pb == "expense_reconciler"
-                else "approval_queue (human-assisted)"
-            ),
-            "tools_in_use": (
-                ["parse_normalize.py", "verify_done_means.py"] if pb == "receipt_scanner"
-                else ["exact_match.py", "cost_leak_check.py"] if pb == "expense_reconciler"
-                else ["bank_match.py", "recheck_open_items.py"]
-            ),
-            "stats_3": {
-                "processed": len(parsed),
-                "matched": len(expense) if pb != "bank_reconciliation" else len(bank),
-                "flagged": len(pending),
-            },
+            "hands_off_to": nxt,
+            "tools_in_use": tools,
+            "stats_3": {"processed": total_recs, "matched": matched_count, "flagged": len(asks)},
         }
-        for pb in PERSONA_MAP
+        for pb, nxt, tools in cfg["playbooks"]
     ]
 
-    total_recs = len(parsed)
-    matched_pct = round((len(bank) / total_recs) * 100.0, 1) if total_recs else 0.0
-
+    matched_pct = round((matched_count / total_recs) * 100.0, 1) if total_recs else 0.0
     sav = _v2_savings_summary()
+    contention = _load_json(ROOT / "benchmarks" / "results" / "phase_c_3queen_contention.json", {})
+    live_alloc = contention.get("live_3queen_cycle", {})
+    f_max = float(live_alloc.get("f_max", 55.0))
+    alloc_val = float(live_alloc.get("allocations", {}).get(queen, round(f_max / 3.0, 2)))
+
     return {
-        "connected_tools": ["QuickBooks", "Stripe", "Plaid"],
+        "queen_id": queen,
+        "queen_name": cfg["name"],
+        "connected_tools": cfg["tools"],
         "autonomy_ceiling": "human-assisted",
         "usd_saved_vs_baseline": sav["usd_saved"],
         "v2_savings": sav,
+        "allocator_share": {"allocated": alloc_val, "f_max": f_max, "pct": round((alloc_val / f_max) * 100.0, 1) if f_max else 0.0},
         "pipeline": pipeline,
         "file_tree": file_tree,
         "nightly_match": nightly_match,
-        "nightly_kpi": {
-            "total": total_recs,
-            "matched": len(bank),
-            "open_exceptions": len(pending),
-            "matched_pct": matched_pct,
-        },
-        "asks": pending,
+        "nightly_kpi": {"total": total_recs, "matched": matched_count, "open_exceptions": len(asks), "matched_pct": matched_pct},
+        "asks": asks,
     }
 
 
@@ -291,6 +371,9 @@ def api_approve(item_id: int, body: DecisionPayload) -> dict:
 
 
 def _playbook_md_path(playbook_id: str) -> Path:
+    for cfg in QUEEN_CONFIG.values():
+        if any(pb == playbook_id for pb, _, _ in cfg["playbooks"]):
+            return ROOT / "playbooks" / cfg["dept"] / playbook_id / "PLAYBOOK.md"
     return ROOT / "playbooks" / "back_office" / playbook_id / "PLAYBOOK.md"
 
 
