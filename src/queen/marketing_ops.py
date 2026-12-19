@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import uuid
 from pathlib import Path
 
 from playbooks.marketing_ops.campaign_attribution.toolbox.attribute_utm import attribute_utm
@@ -11,11 +10,10 @@ from playbooks.marketing_ops.content_brief_builder.toolbox.build_outline import 
 from playbooks.marketing_ops.seo_geo_auditor.toolbox.audit_page import audit_page
 from src.db import init_db
 from src.paths import DEFAULT_DB, ROOT
-from src.subsystems.trust import get_reputation
+from src.queen._common import MAX_REFLECTION_RETRIES, finalize_queen_task, start_queen_task
 
 DEFAULT_MARKETING_WORKSPACE = ROOT / "workspace" / "marketing-ops"
 DEFAULT_SALES_QUALIFIED = ROOT / "workspace" / "sales-ops" / "qualified" / "qualified_leads.json"
-MAX_REFLECTION_RETRIES = 2
 
 
 def _evaluate_marketing_records(records: list[dict], sales_qualified: list[dict]) -> dict:
@@ -74,15 +72,8 @@ def run_marketing_ops_queen(
     sales_qualified_path: Path = DEFAULT_SALES_QUALIFIED,
     max_retries: int = MAX_REFLECTION_RETRIES,
 ) -> dict:
-    if max_retries > MAX_REFLECTION_RETRIES:
-        raise ValueError(f"max_retries cannot exceed {MAX_REFLECTION_RETRIES}")
-
     conn = init_db(db_path)
-    task_id = f"MKT-{uuid.uuid4().hex[:8]}"
-    conn.execute(
-        "INSERT INTO tasks (id, playbook, status, autonomy_level) VALUES (?, ?, ?, ?)",
-        (task_id, "marketing_ops_queen", "running", "human-assisted"),
-    )
+    task_id = start_queen_task(conn, "MKT", "marketing_ops_queen", max_retries)
 
     # Read-only evidence from Sales Ops (Memory Is Unreviewed Context, Not Policy)
     sales_qualified: list[dict] = []
@@ -108,28 +99,13 @@ def run_marketing_ops_queen(
         json.dumps({"records": v1_eval["attributions"]}, indent=2), encoding="utf-8"
     )
 
-    for ex in v1_eval["escalated"]:
-        conn.execute(
-            """
-            INSERT INTO approval_queue (queen_id, task_id, record_id, severity, defect_tags, autonomy_level, decision)
-            VALUES ('marketing_ops', ?, ?, ?, ?, 'human-assisted', 'pending')
-            """,
-            (task_id, ex["record_id"], ex["severity"], ",".join(ex["defect_tags"])),
-        )
-
-    reps = {}
-    for pb in ("seo_geo_auditor", "content_brief_builder", "campaign_attribution"):
-        reps[pb] = get_reputation(conn, pb)
-        conn.execute(
-            """
-            INSERT INTO agent_runs (task_id, playbook, model_used, autonomy_level, tokens_in, tokens_out, cost_usd, latency_ms)
-            VALUES (?, ?, 'toolbox_deterministic', 'human-assisted', 0, 0, 0.0, 0.0)
-            """,
-            (task_id, pb),
-        )
-
-    conn.execute("UPDATE tasks SET status = 'awaiting_approval' WHERE id = ?", (task_id,))
-    conn.commit()
+    reps = finalize_queen_task(
+        conn,
+        "marketing_ops",
+        task_id,
+        v1_eval["escalated"],
+        ("seo_geo_auditor", "content_brief_builder", "campaign_attribution"),
+    )
     conn.close()
 
     return {

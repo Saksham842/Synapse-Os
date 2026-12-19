@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import uuid
 from pathlib import Path
 
 from playbooks.sales_ops.crm_hygiene.toolbox.detect_crm_issues import detect_crm_issues
@@ -11,10 +10,9 @@ from playbooks.sales_ops.lead_qualifier.toolbox.score_lead import score_lead
 from playbooks.sales_ops.proposal_drafter.toolbox.assemble_quote import assemble_quote
 from src.db import init_db
 from src.paths import DEFAULT_DB, ROOT
-from src.subsystems.trust import get_reputation
+from src.queen._common import MAX_REFLECTION_RETRIES, finalize_queen_task, start_queen_task
 
 DEFAULT_SALES_WORKSPACE = ROOT / "workspace" / "sales-ops"
-MAX_REFLECTION_RETRIES = 2
 
 
 def _evaluate_records(records: list[dict]) -> dict:
@@ -73,15 +71,8 @@ def run_sales_ops_queen(
     db_path: Path = DEFAULT_DB,
     max_retries: int = MAX_REFLECTION_RETRIES,
 ) -> dict:
-    if max_retries > MAX_REFLECTION_RETRIES:
-        raise ValueError(f"max_retries cannot exceed {MAX_REFLECTION_RETRIES}")
-
     conn = init_db(db_path)
-    task_id = f"SO-{uuid.uuid4().hex[:8]}"
-    conn.execute(
-        "INSERT INTO tasks (id, playbook, status, autonomy_level) VALUES (?, ?, ?, ?)",
-        (task_id, "sales_ops_queen", "running", "human-assisted"),
-    )
+    task_id = start_queen_task(conn, "SO", "sales_ops_queen", max_retries)
 
     v1_data = json.loads((workspace_dir / "inputs" / "sales_v1.json").read_text(encoding="utf-8"))
     v1_eval = _evaluate_records(v1_data["records"])
@@ -102,28 +93,13 @@ def run_sales_ops_queen(
         json.dumps({"flags": v1_eval["crm_flags"]}, indent=2), encoding="utf-8"
     )
 
-    for ex in v1_eval["escalated"]:
-        conn.execute(
-            """
-            INSERT INTO approval_queue (queen_id, task_id, record_id, severity, defect_tags, autonomy_level, decision)
-            VALUES ('sales_ops', ?, ?, ?, ?, 'human-assisted', 'pending')
-            """,
-            (task_id, ex["record_id"], ex["severity"], ",".join(ex["defect_tags"])),
-        )
-
-    reps = {}
-    for pb in ("lead_qualifier", "proposal_drafter", "crm_hygiene"):
-        reps[pb] = get_reputation(conn, pb)
-        conn.execute(
-            """
-            INSERT INTO agent_runs (task_id, playbook, model_used, autonomy_level, tokens_in, tokens_out, cost_usd, latency_ms)
-            VALUES (?, ?, 'toolbox_deterministic', 'human-assisted', 0, 0, 0.0, 0.0)
-            """,
-            (task_id, pb),
-        )
-
-    conn.execute("UPDATE tasks SET status = 'awaiting_approval' WHERE id = ?", (task_id,))
-    conn.commit()
+    reps = finalize_queen_task(
+        conn,
+        "sales_ops",
+        task_id,
+        v1_eval["escalated"],
+        ("lead_qualifier", "proposal_drafter", "crm_hygiene"),
+    )
     conn.close()
 
     return {

@@ -3,7 +3,15 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from src.queen.marketing_ops import run_marketing_ops_queen
+from src.queen.sales_ops import run_sales_ops_queen
 
 RESULTS = Path("benchmarks/results")
 
@@ -13,6 +21,9 @@ def main() -> None:
     st_uncapped = json.loads((RESULTS / "stability_retest.json").read_text(encoding="utf-8"))
     st_capped = json.loads((RESULTS / "stability_retest_capped.json").read_text(encoding="utf-8"))
     last = json.loads((RESULTS / "last_round_evidence.json").read_text(encoding="utf-8"))
+    c3 = json.loads((RESULTS / "phase_c_3queen_contention.json").read_text(encoding="utf-8"))
+    so_res = run_sales_ops_queen()
+    mk_res = run_marketing_ops_queen()
 
     ab_rows = "\n".join(
         f"| {r['label']} | `{r['status']}` | ${r['cost_usd_list_price_estimate']:.6f} | {r['tokens']} | {r['latency_sec']:.3f} | {r['accuracy']:.4f} |"
@@ -27,6 +38,11 @@ def main() -> None:
     mc = last["allocator_300_instances"]
     mc_rows = "\n".join(
         f"| `{m}` | {mc['metrics'][m]['cost']['mean']:.4f} {mc['metrics'][m]['cost']['ci95']} | {mc['metrics'][m]['lateness']['mean']:.4f} {mc['metrics'][m]['lateness']['ci95']} | {mc['fraction_nash_beats_both_cost_and_lateness'].get(m, '—')} |"
+        for m in ("nash", "equal", "proportional", "fcfs")
+    )
+
+    c3_rows = "\n".join(
+        f"| `{m}` | {c3['summary'][m]['cost']['mean']:.4f} {c3['summary'][m]['cost']['ci95']} | {c3['summary'][m]['lateness']['mean']:.4f} {c3['summary'][m]['lateness']['ci95']} | {c3['nash_beats_both_cost_and_lateness'].get(m, '—')} |"
         for m in ("nash", "equal", "proportional", "fcfs")
     )
 
@@ -68,12 +84,23 @@ def main() -> None:
 | --- | --- | --- | --- |
 {mc_rows}
 
+### 5. Phase-C Live 3-Queen Contention (`{c3['instances']}` Instances, `F_max={c3['f_max']}`)
+| Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
+| --- | --- | --- | --- |
+{c3_rows}
+
+### 6. Phase-C Sales Ops & Marketing Swarm Hold-Out Results
+| Queen | Auto-Decided (V1) | Escalated (V1) | V1 Confident-Wrong | Hold-Out Confident-Wrong | Hold-Out Escalation Recall | LLM Cost |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sales_ops` | {so_res['auto_decided']} | {so_res['escalated_count']} | {so_res['v1_confident_wrong']} | {so_res['holdout_confident_wrong']} | {so_res['holdout_escalation_recall']} | ${so_res['llm_cost_usd']:.2f} |
+| `marketing_ops` | {mk_res['auto_decided']} | {mk_res['escalated_count']} | {mk_res['v1_confident_wrong']} | {mk_res['holdout_confident_wrong']} | {mk_res['holdout_escalation_recall']} | ${mk_res['llm_cost_usd']:.2f} |
+
 ## Limitations
 - **Synthetic data:** All Phase-A benchmarks (`v1`–`v5`) use generated synthetic SMB records; no external dollar-savings claims are made prior to real/pilot dataset validation.
 - **Single-run LLM metrics (`n=1`):** Live Groq baseline and ablation runs in the tables above are single runs (`n=1`); multi-trial `n=3` loops hit Groq `429` rate-limit backoff.
 - **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
 - **HMAC federation (not asymmetric):** Inter-Queen envelopes use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
-- **6 Queens planned only:** Only Back Office is wired in Phase-A; the remaining 6 Queens in the Stage 3 UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
+- **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live in Phase-C; the remaining 4 Queens in the UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification
 
