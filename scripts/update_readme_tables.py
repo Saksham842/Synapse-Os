@@ -21,6 +21,7 @@ def main() -> None:
     st_uncapped = json.loads((RESULTS / "stability_retest.json").read_text(encoding="utf-8"))
     st_capped = json.loads((RESULTS / "stability_retest_capped.json").read_text(encoding="utf-8"))
     last = json.loads((RESULTS / "last_round_evidence.json").read_text(encoding="utf-8"))
+    v4_err = json.loads((RESULTS / "v4_error_breakdown.json").read_text(encoding="utf-8"))
     c3 = json.loads((RESULTS / "phase_c_3queen_contention.json").read_text(encoding="utf-8"))
     so_res = run_sales_ops_queen()
     mk_res = run_marketing_ops_queen()
@@ -50,9 +51,11 @@ def main() -> None:
     v2_t = last["v2_allowlist_tradeoff"]
     v4_t = last["v4_allowlist_tradeoff"]
 
-    readme = f"""# SynapseOS v4.3 — AI Workforce Operating System (Phase-A)
+    readme = f"""# SynapseOS v4.3 — AI Workforce Operating System (Phases A–D)
 
-**Phase-A Beachhead:** Back Office Finance-Ops Reconciliation (`receipt_scanner/`, `expense_reconciler/`, `bank_reconciliation/`) with DB-enforced `CHECK (autonomy_level = 'human-assisted')`, deterministic `$0.00` `toolbox/` scripts, Nash Bargaining budget allocation, EMA Trust, HMAC-SHA256 + 30s nonce federation, and the Stage 3 Operator Console.
+**Scope:** 7 department Queens defined; 3 live (Back Office, Sales Ops, Marketing Swarm — 9 playbooks), 4 planned.
+
+**Guardrails:** DB-enforced `CHECK (autonomy_level = 'human-assisted')`, deterministic `$0.00` allow-list fail-closed `toolbox/` scripts, Nash Bargaining budget allocation, Approval-Rate + Bid-Honesty EMA Trust, HMAC-SHA256 + 30s nonce federation, and the 2D/3D Operator Console.
 
 ## LLM Provider & Cost Accounting (Phase-A)
 - **Provider:** Groq OpenAI-compatible API (`https://api.groq.com/openai/v1`) via `GROQ_API_KEY` in `.env`.
@@ -67,7 +70,7 @@ def main() -> None:
 | --- | --- | --- | --- | --- | --- |
 {ab_rows}
 
-### 2. Allow-List Trade-Off & v5 Hold-Out
+### 2. Allow-List Trade-Off & v5 Hold-Out (`v4_error_breakdown.json`: {v4_err['confident_wrong_toolbox']} confident-wrong toolbox, {v4_err['llm_errors']} LLM errors)
 | Dataset | Total | Escalated | Escalation Rate | Confident-Wrong Toolbox | Escalation Recall (Novel) | Final Accuracy |
 | --- | --- | --- | --- | --- | --- | --- |
 | `v2` (30% ambiguous) | {v2_t['total']} | {v2_t['escalated']} | {v2_t['escalation_rate']} | {v2_t['confident_wrong_toolbox']} | — | — |
@@ -96,21 +99,30 @@ def main() -> None:
 | `marketing_ops` | {mk_res['auto_decided']} | {mk_res['escalated_count']} | {mk_res['v1_confident_wrong']} | {mk_res['holdout_confident_wrong']} | {mk_res['holdout_escalation_recall']} | ${mk_res['llm_cost_usd']:.2f} |
 
 ## Limitations
-- **Synthetic data:** All Phase-A benchmarks (`v1`–`v5`) use generated synthetic SMB records; no external dollar-savings claims are made prior to real/pilot dataset validation.
-- **Single-run LLM metrics (`n=1`):** Live Groq baseline and ablation runs in the tables above are single runs (`n=1`); multi-trial `n=3` loops hit Groq `429` rate-limit backoff.
+- **Synthetic benchmarks:** All Phase-A/C benchmarks (`v1`–`v5`, Sales/Marketing V1 & Holdout) use generated synthetic records.
+- **No real SMB production dataset yet:** External dollar-savings claims are withheld until validated on a real/friendly-pilot SMB dataset.
+- **Single-run LLM metrics (`n=1`):** Live Groq baseline and ablation runs in the tables above are single runs (`n=1`).
+- **Groq list-price estimates:** Every LLM USD figure is a list-price estimate computed from token counts and `.env` list prices (`FRONTIER_MODEL` = largest Groq model, not a frontier proprietary model).
 - **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
-- **HMAC federation (not asymmetric):** Inter-Queen envelopes use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
-- **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live in Phase-C; the remaining 4 Queens in the UI are explicitly labeled `PLANNED / ILLUSTRATIVE NUMBERS`.
+- **Post-hoc gain cap (`k_effective <= 1.0`):** Added after the uncapped Stability Lab run failed at `K=8.0` (`tail_spread=0.103313`).
+- **HMAC federation (not asymmetric):** Inter-Queen envelopes and `0-Login` webhooks use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
+- **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live; the remaining 4 Queens in the UI are explicitly labeled `PLANNED · NO LIVE TELEMETRY` / `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification
 
-```bash
+```powershell
+.\\scripts\\start_demo.ps1
 pytest -v
+python -m src.cli status --morning
+```
+
+Additional benchmark & health checks:
+
+```bash
 python scripts/doctor.py
 python -m benchmarks.run_baseline --limit 5
 python -m benchmarks.run_baseline
 python -m benchmarks.run_ablation_v2
-python -m src.cli status --morning
 ```
 
 See [AGENTS.md](./AGENTS.md) and [docs/synapseos_v4_3_master_report.md](./docs/synapseos_v4_3_master_report.md).

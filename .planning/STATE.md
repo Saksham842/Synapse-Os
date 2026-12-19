@@ -16,14 +16,14 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-12-12)
 
 **Core value:** Verifiably reduce Finance-Ops reconciliation LLM cost and manual review effort through deterministic `$0.00` `toolbox/` execution, Nash Bargaining budget control, and bounded human-in-the-loop Playbook governance—without ever auto-committing ledger writes.
-**Current focus:** Phase-D 3D Multi-Room Office Complete (`48 passed` pytest, `9 passed` Playwright, `next build` clean)
+**Current focus:** Release `v4.3-phase-d` Complete (Phases A–D audited & tagged)
 
 ## Current Position
 
-Phase: Phase-D (3D Multi-Room Office) — COMPLETE
-Plan: 1 of 1 in Phase-D 3D Office
-Status: Multi-room 3D Office built & verified (`9 passed` Playwright on `1440x900` & `390x844`, `48 passed` pytest)
-Last activity: 2026-12-19 — Upgraded `frontend/src/components/Office3D.tsx` and `frontend/src/app/page.tsx` with `#0B0D12/#13161D/#5B8DEF/#F59E0B` multi-room architectural floorplan, dynamic Live/Planned expansion wing, Second Brain Vault counts, dual camera + Room-Jump bar, shared dark-mode Inspector/Approval Queue drawer, and WebGL fallback
+Phase: Release `v4.3-phase-d` (Phases A–D Pre-Release Audit & README Sync) — COMPLETE
+Plan: 1 of 1 in Release Audit
+Status: Audited & tagged `v4.3-phase-d` (`48 passed` pytest, `9 passed` Playwright, `doctor.py` 9/9 `ok: true`, `pip-audit` 0 vulns)
+Last activity: 2026-12-19 — Completed pre-release audit (`doctor.py` 9/9, `git ls-files .env` empty, `pip-audit` clean, `/ponytail-review` guardrail check), regenerated `README.md` programmatically, and tagged `v4.3-phase-d`
 
 Progress: [██████████] 100%
 
