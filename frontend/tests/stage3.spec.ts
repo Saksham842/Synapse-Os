@@ -99,14 +99,16 @@ for (const vp of [
     await page.getByRole("button", { name: "3D Office" }).click();
 
     await expect(page.getByText(/LIVE QUEENS:/)).toBeVisible();
-    await expect(page.getByText(/TOOLBOX STEPS: \$0\.00/)).toBeVisible();
-    await expect(page.getByText(/PENDING APPROVALS:/)).toBeVisible();
-    await expect(page.getByRole("button", { name: "Manager Office" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Finance Room" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Second Brain Vault" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Expansion Wing" })).toBeVisible();
+    await expect(page.getByText(/TOOLBOX: \$0\.00/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Back Office", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Sales Floor", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Marketing Studio", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Manager & Brain" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Work Floor" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Parsed Vault" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Planned Wing" })).toBeVisible();
     await expect(page.getByText("PLANNED · NO LIVE TELEMETRY").first()).toBeVisible();
-    await expect(page.getByText("Live Per-Person Inspector Drawer")).toBeVisible();
+    await expect(page.getByText("ACTIVITY, LAST 30 MINUTES")).toBeVisible();
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);

@@ -14,6 +14,13 @@ export type OfficePipelineItem = {
   cost_usd: number;
 };
 
+export type OfficeAskItem = {
+  id: number;
+  record_id: string;
+  severity: string;
+  defect_tags: string;
+};
+
 export type OfficeLiveQueen = {
   id: string;
   name: string;
@@ -22,42 +29,56 @@ export type OfficeLiveQueen = {
   status: string;
 };
 
-type RoomKey = "overview" | "manager" | "finance" | "vault" | "expansion";
-
-const ROOM_PRESETS: Record<RoomKey, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
-  overview: { pos: [0, 20, 22], target: [0, 0.5, 0], label: "Overview" },
-  manager: { pos: [0, 7.5, 6.5], target: [0, 0.8, -1.5], label: "Manager Office" },
-  finance: { pos: [-11.5, 7.5, 7.5], target: [-10.5, 0.8, 0], label: "Finance Room" },
-  vault: { pos: [-1.5, 7.0, 13.5], target: [0, 0.8, 7.5], label: "Second Brain Vault" },
-  expansion: { pos: [12.5, 9.0, 9.5], target: [10.5, 0.8, 0], label: "Expansion Wing" },
-};
-
-const DESK_COORDS: Record<string, [number, number, number]> = {
-  receipt_scanner: [-12.5, 0, -2.5],
-  expense_reconciler: [-10.5, 0, 0.5],
-  bank_reconciliation: [-8.5, 0, 3.5],
-};
-
-const EXPANSION_ROOMS = [
-  { id: "sales_ops", label: "Sales Floor", pos: [8.5, 0, -5.5] as [number, number, number], scope: "Lead qualification, quote cap (<=10%), CRM hygiene." },
-  { id: "marketing_ops", label: "Marketing Studio", pos: [14.0, 0, -5.5] as [number, number, number], scope: "SEO/GEO audits, content briefs, read-only UTM attribution." },
-  { id: "operations", label: "Operations Hub", pos: [8.5, 0, 0.0] as [number, number, number], scope: "Vendor SLA tracking and delivery checklists (Planned)." },
-  { id: "support", label: "Support Desk", pos: [14.0, 0, 0.0] as [number, number, number], scope: "Ticket triage and escalation routing (Planned)." },
-  { id: "research", label: "Research Lab", pos: [8.5, 0, 5.5] as [number, number, number], scope: "Competitive intelligence synthesis (Planned)." },
-  { id: "legal", label: "Legal Review", pos: [14.0, 0, 5.5] as [number, number, number], scope: "MSA redline & compliance review gate (Planned)." },
-];
-
 type Office3DProps = {
   pipeline: OfficePipelineItem[];
-  liveQueens: OfficeLiveQueen[];
+  asks: OfficeAskItem[];
+  liveQueens?: OfficeLiveQueen[];
+  selectedQueen?: "back_office" | "sales_ops" | "marketing_ops";
+  onSelectQueen?: (queenId: "back_office" | "sales_ops" | "marketing_ops") => void;
   selectedPlaybook: string;
   onSelectPlaybook: (id: string) => void;
-  onSelectQueen: (queenId: "back_office" | "sales_ops" | "marketing_ops") => void;
-  onFocusApprover: () => void;
   awaitingApproval: number;
-  fileTree: string[];
+  fileCount: number;
+  totalRecords: number;
+  matchedCount: number;
   matchedPct: number;
+  pctSaved: number;
   personaOn: boolean;
+};
+
+type RoomKey = "overview" | "finance" | "manager" | "vault" | "planned";
+
+const ROOM_PRESETS: Record<RoomKey, { pos: [number, number, number]; target: [number, number, number]; label: string }> = {
+  overview: { pos: [15.5, 13.5, 15.5], target: [0.2, 0.8, -0.5], label: "Overview" },
+  finance: { pos: [1, 7.5, 9.5], target: [-3.5, 0.8, 0.5], label: "Work Floor" },
+  manager: { pos: [9.5, 6.5, 3.5], target: [5.2, 1.0, -3.5], label: "Manager & Brain" },
+  vault: { pos: [-1, 6.5, 8.5], target: [-4.2, 0.8, 1.2], label: "Parsed Vault" },
+  planned: { pos: [18.5, 12.5, 14.0], target: [9.5, 0.8, 1.5], label: "Planned Wing" },
+};
+
+const PLANNED_ROOMS = [
+  { id: "operations", label: "Operations Hub", pos: [12.8, 0, -4.2] as [number, number, number] },
+  { id: "support", label: "Support Desk", pos: [12.8, 0, -0.5] as [number, number, number] },
+  { id: "research", label: "Research Lab", pos: [12.8, 0, 3.2] as [number, number, number] },
+  { id: "legal", label: "Legal Review", pos: [12.8, 0, 6.9] as [number, number, number] },
+];
+
+const DESK_SLOTS: [number, number, number][] = [
+  [-6.4, 0, -2.5],
+  [-1.4, 0, 0.8],
+  [3.2, 0, 3.2],
+];
+
+const DESK_COORDS: Record<string, [number, number, number]> = {
+  receipt_scanner: DESK_SLOTS[0],
+  expense_reconciler: DESK_SLOTS[1],
+  bank_reconciliation: DESK_SLOTS[2],
+  lead_qualifier: DESK_SLOTS[0],
+  proposal_drafter: DESK_SLOTS[1],
+  crm_hygiene: DESK_SLOTS[2],
+  seo_geo_auditor: DESK_SLOTS[0],
+  content_brief_builder: DESK_SLOTS[1],
+  campaign_attribution: DESK_SLOTS[2],
 };
 
 class WebGLErrorBoundary extends Component<{ fallback: React.ReactNode; children: React.ReactNode }, { hasError: boolean }> {
@@ -103,7 +124,7 @@ function CameraRig({
     const preset = ROOM_PRESETS[room];
     flyTarget.current = new THREE.Vector3(...preset.pos);
     if (mode === "walk") {
-      camera.position.set(preset.target[0], 1.7, preset.target[2] + 4.0);
+      camera.position.set(preset.target[0], 1.7, preset.target[2] + 3.5);
       flyTarget.current = null;
     }
   }, [room, mode, camera]);
@@ -129,10 +150,11 @@ function CameraRig({
   useFrame((_, delta) => {
     if (mode === "overview" && flyTarget.current) {
       camera.position.lerp(flyTarget.current, Math.min(1, delta * 4));
-      if (camera.position.distanceTo(flyTarget.current) < 0.1) {
+      if (camera.position.distanceTo(flyTarget.current) < 0.08) {
         flyTarget.current = null;
       }
     }
+
     if (mode === "walk") {
       const speed = 5.5 * delta;
       const forward = new THREE.Vector3();
@@ -145,14 +167,12 @@ function CameraRig({
       if (keys.current["KeyS"] || keys.current["ArrowDown"]) camera.position.addScaledVector(forward, -speed);
       if (keys.current["KeyA"] || keys.current["ArrowLeft"]) camera.position.addScaledVector(right, -speed);
       if (keys.current["KeyD"] || keys.current["ArrowRight"]) camera.position.addScaledVector(right, speed);
-      camera.position.x = THREE.MathUtils.clamp(camera.position.x, -16.5, 16.5);
-      camera.position.z = THREE.MathUtils.clamp(camera.position.z, -10.5, 11.5);
       camera.position.y = 1.7;
 
       let closest: string | null = null;
       let minDist = 3.5;
       for (const [id, coords] of Object.entries(DESK_COORDS)) {
-        const d = Math.hypot(camera.position.x - coords[0], camera.position.z - coords[2]);
+        const d = camera.position.distanceTo(new THREE.Vector3(coords[0], 1.7, coords[2]));
         if (d < minDist) {
           minDist = d;
           closest = id;
@@ -162,456 +182,452 @@ function CameraRig({
         nearestRef.current = closest;
         onNearDesk(closest);
       }
+    } else if (nearestRef.current !== null) {
+      nearestRef.current = null;
+      onNearDesk(null);
     }
   });
 
   return null;
 }
 
-function Workstation({
-  item,
-  position,
-  selected,
-  awaitingApproval,
-  personaOn,
-  onClick,
-}: {
-  item: OfficePipelineItem;
-  position: [number, number, number];
-  selected: boolean;
-  awaitingApproval: number;
-  personaOn: boolean;
-  onClick: () => void;
-}) {
-  const ringRef = useRef<THREE.Mesh>(null);
-  const ringColor = item.paused
-    ? "#EF4444"
-    : awaitingApproval > 0
-      ? "#F59E0B"
-      : selected
-        ? "#5B8DEF"
-        : "#10B981";
+function DataPulse({ points, speed = 0.25, offset = 0, color = "#3B82F6" }: { points: [number, number, number][]; speed?: number; offset?: number; color?: string }) {
+  const meshRef = useRef<THREE.Mesh>(null);
+  const curve = useMemo(() => new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p))), [points]);
 
   useFrame(({ clock }) => {
+    if (!meshRef.current) return;
+    const t = (clock.getElapsedTime() * speed + offset) % 1;
+    const pos = curve.getPointAt(t);
+    meshRef.current.position.copy(pos);
+  });
+
+  return (
+    <mesh ref={meshRef}>
+      <sphereGeometry args={[0.14, 12, 12]} />
+      <meshStandardMaterial color={color} emissive={color} emissiveIntensity={1.2} />
+    </mesh>
+  );
+}
+
+function SharedBrainAndManager({ awaitingApproval, fileCount }: { awaitingApproval: number; fileCount: number }) {
+  const brainRef = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const managerHeadRef = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    if (brainRef.current) {
+      brainRef.current.rotation.y = t * 0.6;
+      brainRef.current.position.y = 1.25 + Math.sin(t * 2.0) * 0.08;
+    }
     if (ringRef.current) {
-      const s = 1 + Math.sin(clock.getElapsedTime() * 2.5) * 0.04;
+      const s = 1 + Math.sin(t * 3.0) * 0.08;
       ringRef.current.scale.set(s, s, 1);
+    }
+    if (managerHeadRef.current) {
+      managerHeadRef.current.position.y = 0.96 + Math.sin(t * 2.4) * 0.03;
     }
   });
 
-  const label = personaOn ? item.persona_name.split(" · ")[0] : item.playbook_id;
+  const nodeOffsets: [number, number, number][] = [
+    [0.42, 0.2, 0.1], [-0.42, 0.15, -0.2], [0.1, 0.45, -0.35],
+    [-0.15, -0.35, 0.38], [0.3, -0.25, -0.3], [-0.35, 0.35, 0.25],
+  ];
 
   return (
-    <group position={position} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-      <mesh position={[0, 0.42, 0]}>
-        <boxGeometry args={[1.9, 0.08, 1.0]} />
-        <meshStandardMaterial color={selected ? "#1E293B" : "#181C26"} roughness={0.6} />
+    <group position={[4.5, 0, -3.5]}>
+      {/* Shared Brain Pedestal */}
+      <mesh position={[-1.5, 0.22, 0.4]} receiveShadow>
+        <cylinderGeometry args={[1.05, 1.15, 0.44, 32]} />
+        <meshStandardMaterial color="#FFFFFF" />
       </mesh>
-      <mesh position={[0, 0.72, -0.25]}>
-        <boxGeometry args={[0.9, 0.5, 0.06]} />
-        <meshStandardMaterial color="#0B0D12" emissive={ringColor} emissiveIntensity={0.45} />
+      <mesh ref={ringRef} position={[-1.5, 0.46, 0.4]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.8, 0.95, 32]} />
+        <meshBasicMaterial color="#6366F1" />
       </mesh>
-      <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <ringGeometry args={[0.95, 1.12, 32]} />
-        <meshBasicMaterial color={ringColor} />
-      </mesh>
-      <Html position={[0, 1.35, 0]} center distanceFactor={14}>
-        <button
-          onClick={onClick}
-          className={`whitespace-nowrap rounded border px-2 py-0.5 text-[10px] font-sans transition-colors ${
-            selected
-              ? "border-[#5B8DEF] bg-[#13161D]/95 text-white"
-              : "border-[#1F2430] bg-[#13161D]/90 text-slate-200 hover:border-[#5B8DEF]"
-          }`}
-        >
-          <span className="font-semibold">{label}</span>{" "}
-          <span className="font-mono text-[9px] text-slate-400">EMA {item.reputation_ema.toFixed(2)}</span>
-        </button>
+
+      {/* Rotating Glowing Neural Brain Cluster */}
+      <group ref={brainRef} position={[-1.5, 1.25, 0.4]}>
+        <mesh>
+          <icosahedronGeometry args={[0.55, 1]} />
+          <meshStandardMaterial color="#4F46E5" emissive="#6366F1" emissiveIntensity={0.8} wireframe />
+        </mesh>
+        <mesh>
+          <sphereGeometry args={[0.32, 16, 16]} />
+          <meshStandardMaterial color="#818CF8" emissive="#4F46E5" emissiveIntensity={0.9} />
+        </mesh>
+        {nodeOffsets.map((p, i) => (
+          <mesh key={i} position={p}>
+            <sphereGeometry args={[0.09, 10, 10]} />
+            <meshStandardMaterial color="#38BDF8" emissive="#38BDF8" emissiveIntensity={1.0} />
+          </mesh>
+        ))}
+      </group>
+
+      <Html position={[-1.5, 2.35, 0.4]} center distanceFactor={14}>
+        <div className="whitespace-nowrap rounded-lg bg-white/95 border border-indigo-200 px-2.5 py-1 text-[11px] font-mono text-indigo-950 shadow-md pointer-events-none">
+          <div className="font-bold">Shared Brain</div>
+          <div className="text-[10px] text-indigo-600">rules.md · PLAYBOOK.md ({fileCount} files)</div>
+        </div>
       </Html>
+
+      {/* Director / Manager Desk (Admin Controller + YOU · APPROVER) */}
+      <group position={[2.2, 0, -0.2]}>
+        <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+          <boxGeometry args={[2.2, 0.1, 1.1]} />
+          <meshStandardMaterial color="#FFFFFF" />
+        </mesh>
+        <mesh position={[-0.4, 0.8, -0.28]}>
+          <boxGeometry args={[0.7, 0.45, 0.05]} />
+          <meshStandardMaterial color="#0F172A" emissive="#6366F1" emissiveIntensity={0.35} />
+        </mesh>
+        <mesh position={[0.4, 0.8, -0.28]}>
+          <boxGeometry args={[0.7, 0.45, 0.05]} />
+          <meshStandardMaterial color="#0F172A" emissive="#F59E0B" emissiveIntensity={0.35} />
+        </mesh>
+        <mesh position={[0, 0.45, 0.7]} castShadow>
+          <boxGeometry args={[0.62, 0.58, 0.55]} />
+          <meshStandardMaterial color="#4F46E5" />
+        </mesh>
+        <mesh ref={managerHeadRef} position={[0, 0.96, 0.6]} castShadow>
+          <sphereGeometry args={[0.22, 16, 16]} />
+          <meshStandardMaterial color="#FDBA74" />
+        </mesh>
+        <Html position={[0, 1.85, 0.1]} center distanceFactor={14}>
+          <div className="whitespace-nowrap rounded-lg bg-[#111827] border border-amber-500/60 px-3 py-1 text-[11px] font-mono text-white shadow-lg pointer-events-none">
+            <div className="font-bold text-amber-300">Director · Admin Controller</div>
+            <div className="text-[10px] text-slate-200">YOU · APPROVER — Waiting: {awaitingApproval}</div>
+          </div>
+        </Html>
+      </group>
     </group>
   );
 }
 
-function OfficeScene({
-  pipeline,
-  liveQueens,
-  selectedPlaybook,
-  onSelectPlaybook,
-  onSelectQueen,
-  onFocusApprover,
-  onSelectPlannedRoom,
-  awaitingApproval,
-  vaultCounts,
+function IsometricDesk({
+  item,
+  position,
+  selected,
+  chairColor,
+  ask,
   personaOn,
-  mode,
-  room,
-  onNearDesk,
+  phaseOffset,
+  onSelect,
 }: {
-  pipeline: OfficePipelineItem[];
-  liveQueens: OfficeLiveQueen[];
-  selectedPlaybook: string;
-  onSelectPlaybook: (id: string) => void;
-  onSelectQueen: (queenId: "back_office" | "sales_ops" | "marketing_ops") => void;
-  onFocusApprover: () => void;
-  onSelectPlannedRoom: (room: { label: string; scope: string }) => void;
-  awaitingApproval: number;
-  vaultCounts: Record<string, number>;
+  item: OfficePipelineItem;
+  position: [number, number, number];
+  selected: boolean;
+  chairColor: string;
+  ask?: OfficeAskItem;
   personaOn: boolean;
-  mode: "overview" | "walk";
-  room: RoomKey;
-  onNearDesk: (id: string | null) => void;
+  phaseOffset: number;
+  onSelect: () => void;
 }) {
-  const liveMap = useMemo(() => new Map(liveQueens.map((q) => [q.id, q])), [liveQueens]);
-  const preset = ROOM_PRESETS[room];
+  const headRef = useRef<THREE.Mesh>(null);
+  const screenRef = useRef<THREE.MeshStandardMaterial>(null);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime() + phaseOffset;
+    if (headRef.current) {
+      headRef.current.position.y = item.paused ? 0.92 : 0.92 + Math.sin(t * 3.5) * 0.035;
+    }
+    if (screenRef.current) {
+      screenRef.current.emissiveIntensity = item.paused ? 0.05 : 0.25 + Math.sin(t * 4.0) * 0.1;
+    }
+  });
+
+  const shortName = personaOn ? item.persona_name.split(" · ")[0] : item.playbook_id;
+  const dotColor = item.paused ? "#EF4444" : ask ? "#F59E0B" : "#10B981";
 
   return (
-    <>
-      <color attach="background" args={["#0B0D12"]} />
-      <ambientLight intensity={0.75} />
-      <directionalLight position={[12, 22, 14]} intensity={1.1} color="#E6EDF3" />
-      <pointLight position={[0, 5, -1.5]} intensity={1.2} color="#F59E0B" distance={14} />
-      <pointLight position={[-10.5, 5, 0]} intensity={1.2} color="#5B8DEF" distance={16} />
-
-      <CameraRig mode={mode} room={room} onNearDesk={onNearDesk} onTalkNearest={onSelectPlaybook} />
-      {mode === "overview" ? (
-        <OrbitControls makeDefault target={preset.target} enableDamping dampingFactor={0.08} maxPolarAngle={Math.PI / 2.15} minDistance={6} maxDistance={34} />
-      ) : (
-        <PointerLockControls />
-      )}
-
-      {/* Main Architectural Slab & Hairline Grid */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
-        <planeGeometry args={[38, 26]} />
-        <meshStandardMaterial color="#13161D" roughness={0.92} />
+    <group position={position} onClick={(e) => { e.stopPropagation(); onSelect(); }}>
+      <mesh position={[0, 0.45, 0]} castShadow receiveShadow>
+        <boxGeometry args={[1.9, 0.08, 1.05]} />
+        <meshStandardMaterial color={selected ? "#DBEAFE" : "#FFFFFF"} />
       </mesh>
-      <gridHelper args={[38, 38, "#1F2430", "#1F2430"]} position={[0, 0.01, 0]} />
+      {[[-0.85, 0.22, -0.45], [0.85, 0.22, -0.45], [-0.85, 0.22, 0.45], [0.85, 0.22, 0.45]].map((p, i) => (
+        <mesh key={i} position={p as [number, number, number]}>
+          <boxGeometry args={[0.06, 0.44, 0.06]} />
+          <meshStandardMaterial color="#CBD5E1" />
+        </mesh>
+      ))}
+      <mesh position={[-0.35, 0.78, -0.25]} castShadow>
+        <boxGeometry args={[0.65, 0.42, 0.05]} />
+        <meshStandardMaterial ref={screenRef} color="#1E293B" emissive="#3B82F6" emissiveIntensity={0.25} />
+      </mesh>
+      <mesh position={[0.35, 0.78, -0.25]} castShadow>
+        <boxGeometry args={[0.65, 0.42, 0.05]} />
+        <meshStandardMaterial color="#1E293B" emissive="#60A5FA" emissiveIntensity={0.2} />
+      </mesh>
+      <mesh position={[0, 0.42, 0.65]} castShadow>
+        <boxGeometry args={[0.55, 0.5, 0.5]} />
+        <meshStandardMaterial color={chairColor} />
+      </mesh>
+      <mesh ref={headRef} position={[0, 0.92, 0.55]} castShadow>
+        <sphereGeometry args={[0.2, 16, 16]} />
+        <meshStandardMaterial color="#FDBA74" />
+      </mesh>
 
-      {/* Central Command — Manager Office */}
-      <group position={[0, 0, -2.0]} onClick={(e) => { e.stopPropagation(); onFocusApprover(); }}>
-        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[7.2, 6.2]} />
-          <meshStandardMaterial color="#161B26" />
-        </mesh>
-        <mesh position={[0, 0.45, 0]}>
-          <boxGeometry args={[2.6, 0.1, 1.2]} />
-          <meshStandardMaterial color="#1E2432" />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-          <ringGeometry args={[1.4, 1.55, 40]} />
-          <meshBasicMaterial color={awaitingApproval > 0 ? "#F59E0B" : "#10B981"} />
-        </mesh>
-        <Html position={[0, 1.6, 0]} center distanceFactor={15}>
-          <button
-            onClick={onFocusApprover}
-            className="rounded-md border border-[#F59E0B]/60 bg-[#13161D]/95 px-2.5 py-1 text-[10px] shadow"
+      <Html position={[0, 1.45, 0.35]} center distanceFactor={15}>
+        <button
+          onClick={onSelect}
+          className="flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/95 border border-slate-200 px-2.5 py-0.5 text-[11px] font-medium text-slate-800 shadow-sm hover:border-blue-400"
+        >
+          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: dotColor }} />
+          {shortName}
+        </button>
+      </Html>
+
+      {ask && (
+        <Html position={[0, 2.25, -0.1]} center distanceFactor={14}>
+          <div
+            onClick={onSelect}
+            className="cursor-pointer flex items-center gap-2.5 whitespace-nowrap rounded-lg bg-[#111827] px-3 py-1.5 text-[11px] text-white shadow-lg border border-slate-700"
           >
-            <div className="font-semibold text-white">YOU · APPROVER &amp; Admin Controller</div>
-            <div className="font-mono text-[#F59E0B]">Waiting on you: {awaitingApproval}</div>
-          </button>
-        </Html>
-      </group>
-
-      {/* Live Wing — Finance-Ops Room */}
-      <group position={[0, 0, 0]}>
-        <mesh position={[-10.5, 0.02, 0.5]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[8.5, 11.5]} />
-          <meshStandardMaterial color="#151B28" />
-        </mesh>
-        <Html position={[-10.5, 2.2, -5.2]} center distanceFactor={18}>
-          <div className="rounded border border-[#5B8DEF]/50 bg-[#13161D]/95 px-2 py-0.5 text-[10px] font-mono text-[#5B8DEF]">
-            FINANCE-OPS · LIVE
-          </div>
-        </Html>
-        {pipeline.map((item) => {
-          const coords = DESK_COORDS[item.playbook_id] ?? [-10.5, 0, 0];
-          return (
-            <Workstation
-              key={item.playbook_id}
-              item={item}
-              position={coords}
-              selected={selectedPlaybook === item.playbook_id}
-              awaitingApproval={awaitingApproval}
-              personaOn={personaOn}
-              onClick={() => onSelectPlaybook(item.playbook_id)}
-            />
-          );
-        })}
-        <Line points={[[-12.5, 0.25, -2.5], [-10.5, 0.25, 0.5], [-8.5, 0.25, 3.5], [0, 0.25, -2.0]]} color="#5B8DEF" lineWidth={1.2} />
-      </group>
-
-      {/* Data Core — Second Brain Vault */}
-      <group position={[0, 0, 7.2]}>
-        <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[7.4, 5.2]} />
-          <meshStandardMaterial color="#141923" />
-        </mesh>
-        {[-2.2, -1.1, 0, 1.1, 2.2].map((x, idx) => (
-          <mesh key={x} position={[x, 0.75, 0]}>
-            <boxGeometry args={[0.65, 1.5, 0.8]} />
-            <meshStandardMaterial color="#1A2233" emissive="#5B8DEF" emissiveIntensity={idx % 2 === 0 ? 0.25 : 0.15} />
-          </mesh>
-        ))}
-        <Html position={[0, 2.0, 0]} center distanceFactor={16}>
-          <div className="rounded border border-[#1F2430] bg-[#13161D]/95 px-2.5 py-1 text-center text-[10px]">
-            <div className="font-semibold text-white">Second Brain Vault</div>
-            <div className="font-mono text-[9px] text-sky-300">
-              in:{vaultCounts.inputs} parsed:{vaultCounts.parsed} rec:{vaultCounts.reconciled} exc:{vaultCounts.exceptions} rev:{vaultCounts.review}
+            <div>
+              <div className="font-semibold">{shortName}</div>
+              <div className="text-[10px] text-slate-300">{ask.record_id}: {ask.defect_tags}</div>
             </div>
-            <div className="font-mono text-[9px] text-amber-300">UNREVIEWED CONTEXT · NOT POLICY</div>
+            <span className="rounded bg-[#2563EB] px-2 py-0.5 text-[10px] font-semibold text-white">
+              Decide &gt;
+            </span>
           </div>
         </Html>
-      </group>
-
-      {/* Expansion Wing — 6 Department Rooms (Dynamic Live / Planned) */}
-      {EXPANSION_ROOMS.map((rm) => {
-        const live = liveMap.get(rm.id);
-        const isLive = live?.status === "LIVE";
-        return (
-          <group
-            key={rm.id}
-            position={rm.pos}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isLive && (rm.id === "sales_ops" || rm.id === "marketing_ops")) {
-                onSelectQueen(rm.id);
-              } else {
-                onSelectPlannedRoom({ label: rm.label, scope: rm.scope });
-              }
-            }}
-          >
-            <mesh position={[0, 0.9, 0]}>
-              <boxGeometry args={[4.6, 1.8, 4.4]} />
-              <meshStandardMaterial
-                color={isLive ? "#172033" : "#13161D"}
-                transparent
-                opacity={isLive ? 0.55 : 0.22}
-              />
-            </mesh>
-            <lineSegments position={[0, 0.9, 0]}>
-              <edgesGeometry args={[new THREE.BoxGeometry(4.6, 1.8, 4.4)]} />
-              <lineBasicMaterial color={isLive ? "#5B8DEF" : "#2A3142"} />
-            </lineSegments>
-            <Html position={[0, 2.05, 0]} center distanceFactor={18}>
-              <button
-                onClick={() => {
-                  if (isLive && (rm.id === "sales_ops" || rm.id === "marketing_ops")) {
-                    onSelectQueen(rm.id);
-                  } else {
-                    onSelectPlannedRoom({ label: rm.label, scope: rm.scope });
-                  }
-                }}
-                className={`whitespace-nowrap rounded border px-2 py-1 text-[10px] ${
-                  isLive
-                    ? "border-[#5B8DEF] bg-[#13161D]/95 text-white"
-                    : "border-[#2A3142] bg-[#13161D]/85 text-slate-300"
-                }`}
-              >
-                <div className="font-semibold">{rm.label}</div>
-                <div className={`font-mono text-[9px] ${isLive ? "text-emerald-400" : "text-amber-300"}`}>
-                  {isLive ? `LIVE · ${live.playbooks_active} playbooks · ${live.awaiting_approval} ask` : "PLANNED · NO LIVE TELEMETRY"}
-                </div>
-              </button>
-            </Html>
-          </group>
-        );
-      })}
-    </>
-  );
-}
-
-function FallbackFloorplan({
-  liveQueens,
-  awaitingApproval,
-  matchedPct,
-  onSelectQueen,
-  onSelectPlannedRoom,
-}: {
-  liveQueens: OfficeLiveQueen[];
-  awaitingApproval: number;
-  matchedPct: number;
-  onSelectQueen: (queenId: "back_office" | "sales_ops" | "marketing_ops") => void;
-  onSelectPlannedRoom: (room: { label: string; scope: string }) => void;
-}) {
-  const liveMap = new Map(liveQueens.map((q) => [q.id, q]));
-  return (
-    <div className="rounded-lg border border-[#1F2430] bg-[#0B0D12] p-4 space-y-3">
-      <div className="flex items-center justify-between text-xs font-mono text-slate-300">
-        <span>ARCHITECTURAL 2D FLOORPLAN FALLBACK (WebGL unavailable)</span>
-        <span className="text-emerald-400">MATCHED: {matchedPct}% · AWAITING: {awaitingApproval}</span>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-3 text-xs">
-        <div className="rounded border border-[#5B8DEF]/50 bg-[#13161D] p-3">
-          <div className="font-semibold">Finance Room (back_office)</div>
-          <div className="font-mono text-[11px] text-emerald-400">LIVE · $0.00 toolbox/</div>
-        </div>
-        <div className="rounded border border-[#F59E0B]/50 bg-[#13161D] p-3">
-          <div className="font-semibold">Manager Office (YOU · APPROVER)</div>
-          <div className="font-mono text-[11px] text-[#F59E0B]">Waiting on you: {awaitingApproval}</div>
-        </div>
-        <div className="rounded border border-[#1F2430] bg-[#13161D] p-3">
-          <div className="font-semibold">Second Brain Vault</div>
-          <div className="font-mono text-[11px] text-amber-300">UNREVIEWED CONTEXT · NOT POLICY</div>
-        </div>
-      </div>
-      <div className="grid gap-2 sm:grid-cols-3 text-xs">
-        {EXPANSION_ROOMS.map((rm) => {
-          const live = liveMap.get(rm.id);
-          const isLive = live?.status === "LIVE";
-          return (
-            <button
-              key={rm.id}
-              onClick={() => {
-                if (isLive && (rm.id === "sales_ops" || rm.id === "marketing_ops")) onSelectQueen(rm.id);
-                else onSelectPlannedRoom({ label: rm.label, scope: rm.scope });
-              }}
-              className="text-left rounded border border-[#2A3142] bg-[#13161D]/80 p-2.5"
-            >
-              <div className="font-semibold">{rm.label}</div>
-              <div className={`font-mono text-[10px] ${isLive ? "text-emerald-400" : "text-amber-300"}`}>
-                {isLive ? `LIVE · ${live.playbooks_active} playbooks` : "PLANNED · NO LIVE TELEMETRY"}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+      )}
+    </group>
   );
 }
 
 export default function Office3D({
   pipeline,
-  liveQueens,
+  asks,
+  liveQueens = [],
+  selectedQueen = "back_office",
+  onSelectQueen,
   selectedPlaybook,
   onSelectPlaybook,
-  onSelectQueen,
-  onFocusApprover,
   awaitingApproval,
-  fileTree,
+  fileCount,
+  totalRecords,
+  matchedCount,
   matchedPct,
+  pctSaved,
   personaOn,
 }: Office3DProps) {
   const [mode, setMode] = useState<"overview" | "walk">("overview");
   const [room, setRoom] = useState<RoomKey>("overview");
   const [nearDesk, setNearDesk] = useState<string | null>(null);
-  const [plannedPopover, setPlannedPopover] = useState<{ label: string; scope: string } | null>(null);
   const [webglReady, setWebglReady] = useState<boolean>(true);
 
   useEffect(() => {
     setWebglReady(hasWebGL());
   }, []);
 
-  const vaultCounts = useMemo(() => {
-    const countPrefix = (p: string) => fileTree.filter((f) => f.startsWith(`${p}/`)).length;
-    return {
-      inputs: countPrefix("inputs"),
-      parsed: countPrefix("parsed"),
-      reconciled: countPrefix("reconciled"),
-      exceptions: countPrefix("exceptions"),
-      review: countPrefix("review"),
-    };
-  }, [fileTree]);
+  const nearItem = pipeline.find((p) => p.playbook_id === nearDesk);
+  const chairColors: Record<string, string> = {
+    receipt_scanner: "#2563EB",
+    expense_reconciler: "#F97316",
+    bank_reconciliation: "#10B981",
+    lead_qualifier: "#2563EB",
+    proposal_drafter: "#F97316",
+    crm_hygiene: "#10B981",
+    seo_geo_auditor: "#2563EB",
+    content_brief_builder: "#F97316",
+    campaign_attribution: "#10B981",
+  };
+  const liveCount = liveQueens.filter((q) => q.status === "LIVE").length || 3;
+  const roomLabel = selectedQueen === "sales_ops" ? "SALES OPS FLOOR" : selectedQueen === "marketing_ops" ? "MARKETING STUDIO" : "BACK OFFICE FLOOR";
 
-  const liveCount = liveQueens.filter((q) => q.status === "LIVE").length;
+  const flowPath: [number, number, number][] = [
+    [-6.4, 0.12, -2.5],
+    [-4.2, 0.12, 1.2],
+    [-1.4, 0.12, 0.8],
+    [3.2, 0.12, 3.2],
+    [3.0, 0.12, -3.1],
+    [6.7, 0.12, -3.7],
+  ];
+
+  const fallbackView = (
+    <div className="p-6 space-y-3 text-xs text-slate-800">
+      <div className="font-mono font-semibold text-blue-700">{roomLabel} · ARCHITECTURAL FALLBACK</div>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {PLANNED_ROOMS.map((pr) => (
+          <div key={pr.id} className="rounded border border-slate-300 bg-white/80 p-2.5">
+            <div className="font-semibold">{pr.label}</div>
+            <div className="font-mono text-[10px] text-amber-600">PLANNED · NO LIVE TELEMETRY</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 
   return (
-    <div className="relative h-[540px] w-full overflow-hidden rounded-lg border border-[#1F2430] bg-[#0B0D12]">
-      {/* Top-Left Minimal Telemetry HUD */}
-      <div className="pointer-events-none absolute left-3 top-3 z-20 rounded-md border border-[#1F2430] bg-[#13161D]/85 px-3 py-2 backdrop-blur-md">
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono text-[11px]">
-          <div className="text-slate-400">LIVE QUEENS: <span className="text-[#5B8DEF]">{liveCount} / 7</span></div>
-          <div className="text-slate-400">MATCHED: <span className="text-[#10B981]">{matchedPct}%</span></div>
-          <div className="text-slate-400">TOOLBOX STEPS: <span className="text-[#10B981]">$0.00</span></div>
-          <div className="text-slate-400">PENDING APPROVALS: <span className="text-[#F59E0B]">{awaitingApproval}</span></div>
-        </div>
+    <div className="relative h-[580px] w-full overflow-hidden rounded-xl border border-slate-200 bg-[#F4F6FB] shadow-sm">
+      <div className="pointer-events-none absolute left-3 top-3 z-10 rounded-lg border border-slate-200 bg-white/90 px-3 py-2 text-[11px] font-mono text-slate-700 shadow-sm backdrop-blur">
+        <div className="text-[#2563EB] font-semibold">{roomLabel} · LIVE QUEENS: {liveCount} / 7 · TOOLBOX: $0.00</div>
+        <div className="mt-0.5">MATCHED: <strong>{matchedCount}/{totalRecords} ({matchedPct}%)</strong> · SAVED: <strong className="text-emerald-600">-{pctSaved}%</strong> · PENDING: <strong className="text-amber-600">{awaitingApproval}</strong></div>
       </div>
 
-      {/* Top-Right Dual Camera Toggle */}
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1 rounded-md border border-[#1F2430] bg-[#13161D]/85 p-1 backdrop-blur-md text-xs">
-        <button
-          onClick={() => setMode("overview")}
-          className={`rounded px-2.5 py-1 font-medium ${mode === "overview" ? "bg-[#5B8DEF] text-white" : "text-slate-300 hover:bg-slate-800"}`}
-        >
-          Overview
-        </button>
-        <button
-          onClick={() => setMode("walk")}
-          className={`hidden sm:inline-block rounded px-2.5 py-1 font-medium ${mode === "walk" ? "bg-[#5B8DEF] text-white" : "text-slate-300 hover:bg-slate-800"}`}
-        >
-          Walk In
-        </button>
-      </div>
-
-      {mode === "walk" && nearDesk && (
-        <div className="pointer-events-none absolute left-1/2 top-14 z-20 -translate-x-1/2 rounded border border-[#5B8DEF] bg-[#13161D]/95 px-3 py-1 text-xs font-mono text-white">
-          Press [E] to Talk to {nearDesk}
-        </div>
-      )}
-
-      {plannedPopover && (
-        <div className="absolute left-3 bottom-16 z-20 max-w-xs rounded border border-[#2A3142] bg-[#13161D]/95 p-3 text-xs shadow-lg">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold text-white">{plannedPopover.label}</span>
-            <button onClick={() => setPlannedPopover(null)} className="font-mono text-[10px] text-slate-400 hover:text-white">✕</button>
+      <div className="absolute right-3 top-3 z-10 flex flex-wrap items-center justify-end gap-1.5 max-w-[68%]">
+        {onSelectQueen && (
+          <div className="flex items-center gap-1 rounded-lg border border-slate-200 bg-white/95 p-0.5 shadow-sm">
+            {(["back_office", "sales_ops", "marketing_ops"] as const).map((qid) => (
+              <button
+                key={qid}
+                onClick={() => onSelectQueen(qid)}
+                className={`rounded-md px-2 py-1 text-[11px] font-medium ${
+                  selectedQueen === qid ? "bg-blue-600 text-white" : "text-slate-700 hover:bg-slate-100"
+                }`}
+              >
+                {qid === "back_office" ? "Back Office" : qid === "sales_ops" ? "Sales Floor" : "Marketing Studio"}
+              </button>
+            ))}
           </div>
-          <div className="mt-1 font-mono text-[10px] text-[#F59E0B]">PLANNED · NO LIVE TELEMETRY</div>
-          <p className="mt-1 text-slate-300">{plannedPopover.scope}</p>
-        </div>
-      )}
-
-      <WebGLErrorBoundary
-        fallback={
-          <FallbackFloorplan
-            liveQueens={liveQueens}
-            awaitingApproval={awaitingApproval}
-            matchedPct={matchedPct}
-            onSelectQueen={onSelectQueen}
-            onSelectPlannedRoom={setPlannedPopover}
-          />
-        }
-      >
-        {webglReady ? (
-          <Canvas camera={{ position: [0, 20, 22], fov: 45 }}>
-            <OfficeScene
-              pipeline={pipeline}
-              liveQueens={liveQueens}
-              selectedPlaybook={selectedPlaybook}
-              onSelectPlaybook={onSelectPlaybook}
-              onSelectQueen={onSelectQueen}
-              onFocusApprover={onFocusApprover}
-              onSelectPlannedRoom={setPlannedPopover}
-              awaitingApproval={awaitingApproval}
-              vaultCounts={vaultCounts}
-              personaOn={personaOn}
-              mode={mode}
-              room={room}
-              onNearDesk={setNearDesk}
-            />
-          </Canvas>
-        ) : (
-          <FallbackFloorplan
-            liveQueens={liveQueens}
-            awaitingApproval={awaitingApproval}
-            matchedPct={matchedPct}
-            onSelectQueen={onSelectQueen}
-            onSelectPlannedRoom={setPlannedPopover}
-          />
         )}
-      </WebGLErrorBoundary>
-
-      {/* Bottom-Center Floating Room-Jump Bar */}
-      <div className="absolute bottom-3 left-1/2 z-20 flex max-w-[94%] -translate-x-1/2 flex-wrap justify-center gap-1 rounded-full border border-[#1F2430] bg-[#13161D]/85 px-2.5 py-1.5 backdrop-blur-md">
+        <button
+          onClick={() => setMode(mode === "overview" ? "walk" : "overview")}
+          className="rounded-lg border border-blue-600 bg-blue-600 px-2.5 py-1 text-xs font-medium text-white shadow-sm hover:bg-blue-700"
+        >
+          {mode === "overview" ? "Walk In (WASD)" : "Overview Orbit"}
+        </button>
         {(Object.keys(ROOM_PRESETS) as RoomKey[]).map((key) => (
           <button
             key={key}
-            onClick={() => setRoom(key)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
-              room === key ? "bg-[#5B8DEF] text-white" : "text-slate-300 hover:bg-slate-800"
+            onClick={() => { setMode("overview"); setRoom(key); }}
+            className={`rounded-lg px-2.5 py-1 text-xs font-medium border shadow-sm ${
+              room === key ? "bg-slate-900 border-slate-900 text-white" : "bg-white/90 border-slate-200 text-slate-700 hover:bg-slate-50"
             }`}
           >
             {ROOM_PRESETS[key].label}
           </button>
         ))}
       </div>
+
+      {mode === "walk" && nearItem && (
+        <div className="pointer-events-none absolute bottom-4 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-[#111827] px-3 py-1.5 text-xs font-mono text-white shadow-lg">
+          [E] Talk to {personaOn ? nearItem.persona_name : nearItem.playbook_id}
+        </div>
+      )}
+
+      <WebGLErrorBoundary fallback={fallbackView}>
+        {webglReady ? (
+          <Canvas shadows camera={{ position: [15.5, 13.5, 15.5], fov: 33 }}>
+        <color attach="background" args={["#F4F6FB"]} />
+        <ambientLight intensity={0.85} />
+        <directionalLight position={[10, 18, 10]} intensity={1.1} castShadow />
+
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+          <planeGeometry args={[20, 14]} />
+          <meshStandardMaterial color="#FFFFFF" />
+        </mesh>
+
+        {/* Pastel Zone Mats */}
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-6.2, 0.01, -0.5]}>
+          <planeGeometry args={[5.5, 11]} />
+          <meshStandardMaterial color="#EFF6FF" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-1.0, 0.01, 0.5]}>
+          <planeGeometry args={[4.5, 10]} />
+          <meshStandardMaterial color="#FFF7ED" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[3.8, 0.01, 2.5]}>
+          <planeGeometry args={[4.8, 7.5]} />
+          <meshStandardMaterial color="#ECFDF5" />
+        </mesh>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[4.5, 0.01, -3.5]}>
+          <planeGeometry args={[7.5, 5.5]} />
+          <meshStandardMaterial color="#F5F3FF" />
+        </mesh>
+
+        {/* Cutaway Back Walls */}
+        <mesh position={[0, 1.8, -7]} receiveShadow>
+          <boxGeometry args={[20, 3.6, 0.2]} />
+          <meshStandardMaterial color="#E2E8F0" />
+        </mesh>
+        <mesh position={[-10, 1.8, 0]} receiveShadow>
+          <boxGeometry args={[0.2, 3.6, 14]} />
+          <meshStandardMaterial color="#E2E8F0" />
+        </mesh>
+
+        {/* Wall Kanban Board & Pipeline Today Screen */}
+        <Html position={[-4.5, 2.1, -6.8]} center distanceFactor={16}>
+          <div className="rounded bg-white border border-slate-300 px-3 py-1.5 shadow-sm text-[10px] font-mono text-slate-700 pointer-events-none">
+            <div className="font-bold text-slate-900">KANBAN · WORKSPACE</div>
+            <div>PARSED: {totalRecords} | MATCHED: {matchedCount} | ASKS: {awaitingApproval}</div>
+          </div>
+        </Html>
+        <Html position={[4.5, 2.1, -6.8]} center distanceFactor={16}>
+          <div className="rounded bg-[#0F172A] px-3 py-1.5 shadow-sm text-[10px] font-mono text-white pointer-events-none">
+            <div className="text-sky-400 font-bold">PIPELINE TODAY</div>
+            <div>{totalRecords} IN · {matchedCount} OK · {awaitingApproval} YES</div>
+          </div>
+        </Html>
+
+        {/* Animated Data Flow Lines & Moving Pulses */}
+        <Line points={flowPath} color="#60A5FA" lineWidth={2} />
+        <DataPulse points={flowPath} speed={0.22} offset={0.0} color="#3B82F6" />
+        <DataPulse points={flowPath} speed={0.22} offset={0.33} color="#F97316" />
+        <DataPulse points={flowPath} speed={0.22} offset={0.66} color="#10B981" />
+
+        {/* Glowing Parsed Vault Cylinder */}
+        <group position={[-4.2, 0, 1.2]}>
+          <mesh position={[0, 0.65, 0]} castShadow>
+            <cylinderGeometry args={[0.65, 0.65, 1.3, 24]} />
+            <meshStandardMaterial color="#1D4ED8" emissive="#3B82F6" emissiveIntensity={0.45} />
+          </mesh>
+          <Html position={[0, 1.75, 0]} center distanceFactor={15}>
+            <div className="whitespace-nowrap rounded bg-white/95 border border-slate-200 px-2 py-0.5 text-[10px] font-mono text-slate-800 shadow-sm pointer-events-none">
+              Parsed Vault · {totalRecords} records ({fileCount} files)
+            </div>
+          </Html>
+        </group>
+
+        {/* Agent Desks with Running Animations */}
+        {pipeline.map((item, idx) => (
+          <IsometricDesk
+            key={item.playbook_id}
+            item={item}
+            position={DESK_COORDS[item.playbook_id] ?? [-4, 0, 0]}
+            selected={selectedPlaybook === item.playbook_id}
+            chairColor={chairColors[item.playbook_id] ?? "#64748B"}
+            ask={asks[idx]}
+            personaOn={personaOn}
+            phaseOffset={idx * 1.4}
+            onSelect={() => onSelectPlaybook(item.playbook_id)}
+          />
+        ))}
+
+        {/* Prominent Animated Shared Brain & Director / Manager */}
+        <SharedBrainAndManager awaitingApproval={awaitingApproval} fileCount={fileCount} />
+
+        {/* Frosted Planned Wing Rooms */}
+        {PLANNED_ROOMS.map((pr) => (
+          <group key={pr.id} position={pr.pos}>
+            <mesh position={[0, 0.7, 0]}>
+              <boxGeometry args={[3.4, 1.4, 2.8]} />
+              <meshStandardMaterial color="#E2E8F0" transparent opacity={0.35} />
+            </mesh>
+            <Html position={[0, 1.7, 0]} center distanceFactor={16}>
+              <div className="whitespace-nowrap rounded bg-white/90 border border-slate-300 px-2 py-0.5 text-[10px] font-mono text-slate-700 shadow-sm pointer-events-none">
+                <div className="font-semibold">{pr.label}</div>
+                <div className="text-[9px] text-amber-600">PLANNED · NO LIVE TELEMETRY</div>
+              </div>
+            </Html>
+          </group>
+        ))}
+
+        {mode === "overview" ? (
+          <OrbitControls target={ROOM_PRESETS[room].target} enableDamping />
+        ) : (
+          <PointerLockControls />
+        )}
+        <CameraRig mode={mode} room={room} onNearDesk={setNearDesk} onTalkNearest={onSelectPlaybook} />
+      </Canvas>
+        ) : (
+          fallbackView
+        )}
+      </WebGLErrorBoundary>
     </div>
   );
 }
