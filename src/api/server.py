@@ -7,7 +7,7 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel
@@ -16,6 +16,7 @@ from src.db import init_db
 from src.paths import DEFAULT_DB, DEFAULT_WORKSPACE, ROOT, ensure_toolbox_paths
 from src.queen.back_office import run_back_office_queen
 from src.queue.cli_queue import approve_item, list_pending, reject_item
+from src.subsystems.federation import NonceCache, verify_envelope
 from src.subsystems.trust import get_reputation, update_approval_ema
 
 ensure_toolbox_paths()
@@ -40,6 +41,7 @@ PERSONA_MAP = {
 }
 
 _PAUSED_PLAYBOOKS: set[str] = set()
+_WEBHOOK_NONCE_CACHE = NonceCache(ttl_seconds=30.0)
 
 
 class DecisionPayload(BaseModel):
@@ -288,19 +290,102 @@ def api_approve(item_id: int, body: DecisionPayload) -> dict:
     return {"status": "approved", "item_id": item_id, "reputation_ema": new_rep, "ledger_auto_writeback": False}
 
 
-@app.post("/api/approval/{item_id}/reject")
-def api_reject(item_id: int, body: DecisionPayload) -> dict:
-    conn = init_db(DEFAULT_DB)
+def _playbook_md_path(playbook_id: str) -> Path:
+    return ROOT / "playbooks" / "back_office" / playbook_id / "PLAYBOOK.md"
+
+
+def _diffs_dir() -> Path:
+    return DEFAULT_WORKSPACE / "review" / "playbook_diffs"
+
+
+def _reject_and_propose(conn, item_id: int, reason: str) -> tuple[Path, float]:
     diff_path = reject_item(
         conn,
         item_id,
-        reason=body.reason,
-        playbook_path=ROOT / "playbooks" / "back_office" / "expense_reconciler" / "PLAYBOOK.md",
-        diffs_dir=DEFAULT_WORKSPACE / "review" / "playbook_diffs",
+        reason=reason,
+        playbook_path=_playbook_md_path("expense_reconciler"),
+        diffs_dir=_diffs_dir(),
     )
     new_rep = update_approval_ema(conn, "expense_reconciler", approved=0)
+    return diff_path, new_rep
+
+
+@app.post("/api/approval/{item_id}/reject")
+def api_reject(item_id: int, body: DecisionPayload) -> dict:
+    conn = init_db(DEFAULT_DB)
+    diff_path, new_rep = _reject_and_propose(conn, item_id, body.reason)
     conn.close()
     return {"status": "rejected", "item_id": item_id, "diff_path": str(diff_path), "reputation_ema": new_rep}
+
+
+def _extract_webhook_action(payload: dict) -> tuple[int, str, str]:
+    actions = payload.get("actions")
+    if isinstance(actions, list) and actions:
+        act0 = actions[0]
+        action = str(act0.get("action_id", "")).strip().lower()
+        val = act0.get("value", "")
+        if isinstance(val, str) and val.strip().startswith("{"):
+            parsed = json.loads(val)
+            item_id = int(parsed["item_id"])
+            reason = str(parsed.get("reason") or payload.get("reason") or "").strip()
+        else:
+            item_id = int(val)
+            reason = str(payload.get("reason") or "").strip()
+    else:
+        item_id = int(payload["item_id"])
+        action = str(payload.get("action", "")).strip().lower()
+        reason = str(payload.get("reason") or "").strip()
+    return item_id, action, reason
+
+
+@app.post("/api/webhooks/approval-action")
+async def webhook_approval_action(request: Request) -> dict:
+    envelope = await request.json()
+    required_keys = ("sender", "timestamp", "nonce", "payload", "signature")
+    if not isinstance(envelope, dict) or not all(k in envelope for k in required_keys):
+        raise HTTPException(status_code=401, detail="Missing signed federation envelope fields")
+
+    try:
+        ok, status = verify_envelope(envelope, nonce_cache=_WEBHOOK_NONCE_CACHE)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=401, detail=f"Signature verification failed: {exc}") from exc
+
+    if not ok:
+        if status == "replay_detected":
+            raise HTTPException(status_code=409, detail="Replay detected: nonce already used")
+        raise HTTPException(status_code=401, detail=f"Rejected webhook: {status}")
+
+    try:
+        item_id, action, reason = _extract_webhook_action(envelope["payload"])
+    except (KeyError, ValueError, TypeError) as exc:
+        raise HTTPException(status_code=400, detail=f"Malformed webhook action payload: {exc}") from exc
+
+    if action not in ("approve", "reject"):
+        raise HTTPException(status_code=400, detail=f"Unsupported action: {action}")
+
+    conn = init_db(DEFAULT_DB)
+    try:
+        if action == "approve":
+            approve_item(conn, item_id, reason=reason or "Approved via 0-Login webhook")
+            new_rep = update_approval_ema(conn, "expense_reconciler", approved=1)
+            return {
+                "status": "approved",
+                "item_id": item_id,
+                "reputation_ema": new_rep,
+                "ledger_auto_writeback": False,
+            }
+        if not reason:
+            raise HTTPException(status_code=400, detail="Reject action requires a non-empty reason")
+        diff_path, new_rep = _reject_and_propose(conn, item_id, reason)
+        return {
+            "status": "rejected",
+            "item_id": item_id,
+            "diff_path": str(diff_path),
+            "reputation_ema": new_rep,
+            "auto_applied": False,
+        }
+    finally:
+        conn.close()
 
 
 @app.post("/api/queen/pause")
@@ -318,11 +403,11 @@ def api_pause(body: PausePayload) -> dict:
 def api_message(body: MessagePayload) -> dict:
     if body.playbook_id not in PERSONA_MAP:
         raise HTTPException(status_code=404, detail="Unknown playbook_id")
-    pb_path = ROOT / "playbooks" / "back_office" / body.playbook_id / "PLAYBOOK.md"
+    pb_path = _playbook_md_path(body.playbook_id)
     orig = pb_path.read_text(encoding="utf-8").splitlines(keepends=True)
     proposed = list(orig) + [f"\n- **Operator Instruction:** {body.message}\n"]
     diff_text = "".join(difflib.unified_diff(orig, proposed, fromfile=str(pb_path), tofile=f"{pb_path} (proposed)"))
-    diffs_dir = DEFAULT_WORKSPACE / "review" / "playbook_diffs"
+    diffs_dir = _diffs_dir()
     diffs_dir.mkdir(parents=True, exist_ok=True)
     diff_file = diffs_dir / f"msg_{body.playbook_id}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.patch"
     diff_file.write_text(diff_text, encoding="utf-8")
