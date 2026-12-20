@@ -43,9 +43,9 @@ def _canonical_bytes(sender: str, timestamp: float, nonce: str, payload: dict[st
 
 
 def _resolve_secret(secret: str | None) -> bytes:
-    val = secret if secret is not None else os.getenv("FEDERATION_SECRET", "").strip()
-    if not val:
-        raise ValueError("FEDERATION_SECRET must be set or passed explicitly")
+    val = (secret if secret is not None else os.getenv("FEDERATION_SECRET", "")).strip()
+    if not val or val.lower() == "change-me-in-production":
+        raise ValueError("FEDERATION_SECRET must be a non-placeholder secret (cannot be empty or 'change-me-in-production')")
     return val.encode("utf-8")
 
 

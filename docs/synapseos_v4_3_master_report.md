@@ -183,7 +183,7 @@ SynapseOS's technical differentiation lies in five interconnected subsystems emb
 | :--- | :--- | :--- |
 | **1. Allocator** | **REAL (Toy Units)** | CVXPY Nash Bargaining solver works on virtual CPU units; translating $F_{\max}$ to real USD/tokens and benchmarking on the 100-record synthetic Finance-Ops workload is the primary Phase-A milestone. |
 | **2. Trust Layer** | **REAL (EMA) / PLANNED (AE)** | EMA behavioral reputation discounting is implemented; Phase-A uses approval-rate EMA per playbook; autoencoder anomaly detector is planned for a later phase. |
-| **3. Federation** | **REAL (Basic)** | HMAC-SHA256 message authentication with a 30-second freshness window (stale-message rejection); full nonce-based replay protection and ECDSA/asymmetric signing are planned. |
+| **3. Federation** | **REAL (HMAC + 30s Nonce Cache)** | HMAC-SHA256 message authentication with a 30-second freshness window and 30-second in-memory nonce replay cache (resets on process restart); ECDSA/asymmetric signing remains planned. |
 | **4. Tuner & ML Layer** | **PARTIAL** | Hybrid GA+GWO offline solver with crowding-distance archive tested on toy case; GraphSAGE GNN, Thompson bandit, and Louvain clustering are planned. |
 | **5. Stability Lab** | **PARTIAL (Open Issues)** | Stress tests identified oscillation ($K = 0.5, 3.0$) and divergence ($K = 8.0$) under oversubscription ($F_{\max} = 55$ vs. demand $152$); contention-index fix has not been retested yet. |
 
@@ -219,7 +219,7 @@ $$
 
 Nash Bargaining relies on honest priority signals. Message authentication prevents external forgery and tampering in transit, but **signing does not prevent an agent from honestly signing an inflated bid**. SynapseOS therefore separates transport integrity from behavioral honesty:
 
-* **Authenticated Federation Envelopes (`REAL`):** Every direct inter-Queen `FederationRequest` is authenticated using **HMAC-SHA256** with a **30-second freshness window**. Because the current implementation verifies the timestamp without storing seen nonces, it provides **stale-message rejection** rather than full replay protection within the 30-second window (nonce tracking and asymmetric ECDSA signing remain planned upgrades).
+* **Authenticated Federation Envelopes (`REAL`):** Every direct inter-Queen `FederationRequest` and `0-Login` approval webhook is authenticated using **HMAC-SHA256** with a **30-second freshness window** and a **30-second in-memory nonce replay cache** (note: the in-memory nonce cache resets on process restart; asymmetric ECDSA signing remains a planned upgrade).
 * **EMA Behavioral Reputation Discounting (`REAL`):**
   * **In Phase-A, trust is an approval-rate EMA per playbook:**
     $$
@@ -236,7 +236,7 @@ Nash Bargaining relies on honest priority signals. Message authentication preven
 
 Direct Queen-to-Queen federation (for example, Campaign Director requesting competitive intelligence from Research Nexus mid-swarm) avoids Second Brain bottlenecks while layering explicit trust and isolation controls:
 
-* **HMAC-SHA256 Integrity & Stale-Message Rejection (`REAL`):** Direct envelopes carry an HMAC-SHA256 MAC and a 30-second timestamp check rejecting stale messages. Full replay protection (nonce cache within the 30-second window) and asymmetric ECDSA keypairs are tracked as planned security hardening items.
+* **HMAC-SHA256 Integrity, Stale-Message & Replay Rejection (`REAL`):** Direct envelopes and `0-Login` webhooks carry an HMAC-SHA256 MAC, a 30-second timestamp check rejecting stale messages, and a 30-second in-memory nonce replay cache (resets on process restart). Asymmetric ECDSA keypairs are tracked as a planned hardening item.
 * **Capability & Intent-Scoped Tool Authorization (`PLANNED — Full Stack`):** Adapted from `ruflo-agntcy` and enforced centrally at the MCP Gateway so every worker only accesses its fixed, auditable tool bindings.
 * **Prompt Injection & Multi-Tenant Isolation (`PLANNED — Full Stack`):** Pre-execution security hooks (Open GSD + `ruflo-aidefence` patterns) scan inbound payloads, while PostgreSQL Row-Level Security (RLS) isolates tenant tables (verified via `pgTAP` allow/deny suites once multi-tenant Supabase is deployed).
 
@@ -510,8 +510,8 @@ Attempting to build Temporal, LangGraph, Bifrost, Graphiti, Supabase RLS, Redis,
 
 | Risk | Severity | Honest Status & Concrete Engineering Mitigation |
 | :--- | :--- | :--- |
-| **Oversubscription oscillation & divergence (Stability Lab)** | Critical (Open) | **Identified, fix under evaluation.** Tested $F_{\max}=55$ vs. demand $152$ showed oscillation at $K=0.5, 3.0$ and divergence at $K=8.0$; infeasible floors fall back to equal split. Retest of contention-index fix run and reported in Stage 2 before pitching stability. |
-| **Replay window on HMAC-SHA256 federation** | High (Open) | Current 30-second timestamp check rejects stale messages only, not duplicates within 30 seconds. Add a short-lived nonce/message-ID store in Stage 2 before enabling untrusted federation traffic. |
+| **Oversubscription oscillation & divergence (Stability Lab)** | Mitigated (Post-Hoc Cap) | Uncapped retest (`benchmarks/results/stability_retest.json`, $F_{\max}=55$ vs. $152$ on one fixed trace) passed at $K=0.5, 3.0$ and failed at $K=8.0$ (`tail_spread=0.1033`). Post-hoc bounded gain cap (`k_effective <= 1.0`, `benchmarks/results/stability_retest_capped.json`) passes all $K$ (`tail_spread=0.0357 < 0.05`) on that single fixed-trace simulation. |
+| **Replay window on HMAC-SHA256 federation** | Mitigated (In-Memory) | **Implemented** in `src/subsystems/federation.py` (`NonceCache` 30-second TTL + 30-second timestamp check). Note: the nonce cache is in-memory and resets on process restart. |
 | **LLMLingua-2 corrupting exact business numbers or tool schemas** | Critical | Marked optional in Stage 2; deterministic middleware bypass completely excludes JSON schemas, SQL, dates, invoice IDs, and all Back Office numeric payloads. |
 | **Hiring-AI & payroll regulatory exposure** | High | `HR Screener`, `Interview Question Drafter`, and `Payroll Checker` are explicitly excluded from Day 1; Phase-A stays strictly within human-approved Finance-Ops reconciliation. |
 | **Commercial license violation (n8n, LiteLLM EE, REA/Rillet IP)** | High | Strict Apache 2.0 / MIT runtime core; zero proprietary code cloning; `n8n` excluded from multi-tenant SaaS; `LiteLLM` kept strictly as backup. |

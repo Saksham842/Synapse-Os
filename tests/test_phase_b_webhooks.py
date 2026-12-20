@@ -109,3 +109,15 @@ def test_webhook_rejects_invalid_signature_and_stale_timestamp(monkeypatch, tmp_
     unsigned = {"item_id": 1, "action": "approve"}
     res3 = client.post("/api/webhooks/approval-action", json=unsigned)
     assert res3.status_code == 401
+
+
+def test_federation_rejects_placeholder_secret(monkeypatch) -> None:
+    import pytest
+    from src.subsystems.federation import sign_envelope, verify_envelope
+
+    with pytest.raises(ValueError, match="change-me-in-production"):
+        sign_envelope("sales_ops", {"x": 1}, secret="change-me-in-production")
+
+    monkeypatch.setenv("FEDERATION_SECRET", " Change-Me-In-Production ")
+    with pytest.raises(ValueError, match="change-me-in-production"):
+        verify_envelope({"sender": "a", "timestamp": time.time(), "nonce": "n1", "payload": {}, "signature": "00"})
