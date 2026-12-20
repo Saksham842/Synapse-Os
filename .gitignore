@@ -38,3 +38,8 @@ yarn-debug.log*
 
 # Note: archive/ is intentionally tracked for historical reference, but MUST NOT
 # be scanned, imported, linted, or auto-run by pytest/linters/agents (see pytest.ini).
+
+*.patch
+_tmp_*
+synapse.db
+
