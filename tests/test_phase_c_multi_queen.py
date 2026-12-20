@@ -86,3 +86,15 @@ def test_three_queen_feasibility_fallback_and_coordinator(tmp_path: Path) -> Non
     assert res["handoff_verified"] is True
     assert set(res["allocator"]["allocations"].keys()) == {"back_office", "sales_ops", "marketing_ops"}
     assert sum(res["allocator"]["allocations"].values()) <= 55.01
+
+
+def test_bid_honesty_experiment_penalizes_2x_inflator_share() -> None:
+    from benchmarks.run_trust_experiment import run_trust_experiment
+
+    res = run_trust_experiment(rounds=40, f_max=55.0, seed=42)
+    r40 = res["round_40_summary"]
+    share_off = r40["honesty_off"]["allocations"]["queen_a_inflator"]
+    share_on = r40["honesty_on"]["allocations"]["queen_a_inflator"]
+    assert share_on < share_off
+    assert r40["inflator_share_delta_on_minus_off"] < 0
+    assert r40["honesty_on"]["r_honesty"]["queen_a_inflator"] < 0.60

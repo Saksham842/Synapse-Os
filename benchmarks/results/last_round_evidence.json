@@ -7,7 +7,9 @@
     "confident_wrong_toolbox": 0,
     "escalation_recall_on_novel": null,
     "missed_by_noise_type": {},
-    "final_accuracy": null
+    "false_escalation_rate_on_clean": 0.0286,
+    "llm_accuracy_on_escalated": 0.4375,
+    "final_accuracy": 0.82
   },
   "v4_allowlist_tradeoff": {
     "total": 50,
@@ -17,7 +19,9 @@
     "confident_wrong_toolbox": 0,
     "escalation_recall_on_novel": 1.0,
     "missed_by_noise_type": {},
-    "final_accuracy": null
+    "false_escalation_rate_on_clean": 0.0,
+    "llm_accuracy_on_escalated": 0.44,
+    "final_accuracy": 0.72
   },
   "v5_holdout": {
     "total": 50,
@@ -27,6 +31,8 @@
     "confident_wrong_toolbox": 0,
     "escalation_recall_on_novel": 1.0,
     "missed_by_noise_type": {},
+    "false_escalation_rate_on_clean": 0.0,
+    "llm_accuracy_on_escalated": 0.8,
     "final_accuracy": 0.9
   },
   "allocator_300_instances": {
@@ -102,6 +108,22 @@
       "equal": 0.1867,
       "proportional": 0.83,
       "fcfs": 1.0
+    },
+    "paired_diff_nash_minus_equal": {
+      "cost": {
+        "mean": -0.3681,
+        "ci95": [
+          -0.5231,
+          -0.213
+        ]
+      },
+      "lateness": {
+        "mean": -0.4745,
+        "ci95": [
+          -0.5818,
+          -0.3672
+        ]
+      }
     }
   }
 }

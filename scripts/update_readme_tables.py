@@ -23,6 +23,7 @@ def main() -> None:
     last = json.loads((RESULTS / "last_round_evidence.json").read_text(encoding="utf-8"))
     v4_err = json.loads((RESULTS / "v4_error_breakdown.json").read_text(encoding="utf-8"))
     c3 = json.loads((RESULTS / "phase_c_3queen_contention.json").read_text(encoding="utf-8"))
+    trust_exp = json.loads((RESULTS / "trust_honesty_experiment.json").read_text(encoding="utf-8"))
     so_res = run_sales_ops_queen()
     mk_res = run_marketing_ops_queen()
 
@@ -50,6 +51,8 @@ def main() -> None:
     v5 = last["v5_holdout"]
     v2_t = last["v2_allowlist_tradeoff"]
     v4_t = last["v4_allowlist_tradeoff"]
+    pd_eq = mc["paired_diff_nash_minus_equal"]
+    r40 = trust_exp["round_40_summary"]
 
     readme = f"""# SynapseOS v4.3 — AI Workforce Operating System (Phases A–D)
 
@@ -71,11 +74,11 @@ def main() -> None:
 {ab_rows}
 
 ### 2. Allow-List Trade-Off & v5 Hold-Out (`v4_error_breakdown.json`: {v4_err['confident_wrong_toolbox']} confident-wrong toolbox, {v4_err['llm_errors']} LLM errors)
-| Dataset | Total | Escalated | Escalation Rate | Confident-Wrong Toolbox | Escalation Recall (Novel) | Final Accuracy |
-| --- | --- | --- | --- | --- | --- | --- |
-| `v2` (30% ambiguous) | {v2_t['total']} | {v2_t['escalated']} | {v2_t['escalation_rate']} | {v2_t['confident_wrong_toolbox']} | — | — |
-| `v4` (hold-out) | {v4_t['total']} | {v4_t['escalated']} | {v4_t['escalation_rate']} | {v4_t['confident_wrong_toolbox']} | {v4_t['escalation_recall_on_novel']} | — |
-| `v5` (hold-out, unseen) | {v5['total']} | {v5['escalated']} | {v5['escalation_rate']} | {v5['confident_wrong_toolbox']} | {v5['escalation_recall_on_novel']} | {v5['final_accuracy']} |
+| Dataset | Total | Escalated | False-Esc (Clean) | Confident-Wrong Toolbox | Escalation Recall (Novel) | LLM Acc (Escalated) | Final Accuracy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v2` (30% ambiguous) | {v2_t['total']} | {v2_t['escalated']} | {v2_t['false_escalation_rate_on_clean']} | {v2_t['confident_wrong_toolbox']} | — | {v2_t['llm_accuracy_on_escalated']} | {v2_t['final_accuracy']} |
+| `v4` (hold-out) | {v4_t['total']} | {v4_t['escalated']} | {v4_t['false_escalation_rate_on_clean']} | {v4_t['confident_wrong_toolbox']} | {v4_t['escalation_recall_on_novel']} | {v4_t['llm_accuracy_on_escalated']} | {v4_t['final_accuracy']} |
+| `v5` (hold-out, unseen) | {v5['total']} | {v5['escalated']} | {v5['false_escalation_rate_on_clean']} | {v5['confident_wrong_toolbox']} | {v5['escalation_recall_on_novel']} | {v5['llm_accuracy_on_escalated']} | {v5['final_accuracy']} |
 
 ### 3. Stability Lab (`F_max={st_uncapped['f_max']}` vs Demand `{st_uncapped['total_demand']}`)
 | Gain | Uncapped (`stability_retest.json`) | Capped `k_eff <= {st_capped['cap_k_effective']}` (`stability_retest_capped.json`) |
@@ -83,9 +86,17 @@ def main() -> None:
 {st_rows}
 
 ### 4. Allocator {mc['instances']}-Instance 5-Queen Monte Carlo (`seed={mc['seed']}`)
+Outperforms FCFS (`100%`) and usually proportional (`83%`); comparable to equal split (paired diff `nash - equal`: cost `{pd_eq['cost']['mean']:.4f}` `{pd_eq['cost']['ci95']}`, lateness `{pd_eq['lateness']['mean']:.4f}` `{pd_eq['lateness']['ci95']}`).
+
 | Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
 | --- | --- | --- | --- |
 {mc_rows}
+
+### 4b. Bid-Honesty EMA Experiment (Round 40, `F_max={trust_exp['f_max']}`, 2x Inflator Queen A)
+| Condition | Queen A `R_honesty` | Queen A `V_eff` | Queen A Share | Queen B Share | Queen C Share | Inflator Delta (ON - OFF) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Honesty EMA OFF | {r40['honesty_off']['r_honesty']['queen_a_inflator']:.6f} | {r40['honesty_off']['v_eff']['queen_a_inflator']:.2f} | {r40['honesty_off']['allocations']['queen_a_inflator']:.4f} | {r40['honesty_off']['allocations']['queen_b_honest']:.4f} | {r40['honesty_off']['allocations']['queen_c_honest']:.4f} | — |
+| Honesty EMA ON | {r40['honesty_on']['r_honesty']['queen_a_inflator']:.6f} | {r40['honesty_on']['v_eff']['queen_a_inflator']:.2f} | {r40['honesty_on']['allocations']['queen_a_inflator']:.4f} | {r40['honesty_on']['allocations']['queen_b_honest']:.4f} | {r40['honesty_on']['allocations']['queen_c_honest']:.4f} | `{r40['inflator_share_delta_on_minus_off']:.4f}` |
 
 ### 5. Phase-C Live 3-Queen Contention (`{c3['instances']}` Instances, `F_max={c3['f_max']}`)
 | Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
@@ -105,7 +116,7 @@ def main() -> None:
 - **Groq list-price estimates:** Every LLM USD figure is a list-price estimate computed from token counts and `.env` list prices (`FRONTIER_MODEL` = largest Groq model, not a frontier proprietary model).
 - **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
 - **Post-hoc gain cap (`k_effective <= 1.0`):** Added after the uncapped Stability Lab run failed at `K=8.0` (`tail_spread=0.103313`).
-- **HMAC federation (not asymmetric):** Inter-Queen envelopes and `0-Login` webhooks use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
+- **HMAC federation (not asymmetric):** Inter-Queen envelopes and `0-Login` webhooks use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; the 30-second nonce replay cache is in-memory and resets on process restart; asymmetric ECDSA signing is deferred.
 - **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live; the remaining 4 Queens in the UI are explicitly labeled `PLANNED · NO LIVE TELEMETRY` / `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification

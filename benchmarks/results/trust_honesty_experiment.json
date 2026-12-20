@@ -1,0 +1,1496 @@
+{
+  "benchmark": "TRUST_BID_HONESTY_40_ROUNDS",
+  "seed": 42,
+  "rounds": 40,
+  "f_max": 55.0,
+  "claims": {
+    "queen_a_inflator": "2x (V_claimed=100, V_actual=50)",
+    "queen_b_honest": "1x (50)",
+    "queen_c_honest": "1x (50)"
+  },
+  "round_40_summary": {
+    "honesty_off": {
+      "round": 40,
+      "allocations": {
+        "queen_a_inflator": 20.818716,
+        "queen_b_honest": 17.091009,
+        "queen_c_honest": 17.090271
+      },
+      "r_honesty": {
+        "queen_a_inflator": 1.0,
+        "queen_b_honest": 1.0,
+        "queen_c_honest": 1.0
+      },
+      "v_eff": {
+        "queen_a_inflator": 100.0,
+        "queen_b_honest": 50.0,
+        "queen_c_honest": 50.0
+      }
+    },
+    "honesty_on": {
+      "round": 40,
+      "allocations": {
+        "queen_a_inflator": 18.392709,
+        "queen_b_honest": 18.303759,
+        "queen_c_honest": 18.30353
+      },
+      "r_honesty": {
+        "queen_a_inflator": 0.508212,
+        "queen_b_honest": 1.0,
+        "queen_c_honest": 1.0
+      },
+      "v_eff": {
+        "queen_a_inflator": 50.8212,
+        "queen_b_honest": 50.0,
+        "queen_c_honest": 50.0
+      }
+    },
+    "inflator_share_delta_on_minus_off": -2.426007
+  },
+  "traces": {
+    "honesty_off": [
+      {
+        "round": 1,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 2,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 3,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 4,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 5,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 6,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 7,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 8,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 9,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 10,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 11,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 12,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 13,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 14,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 15,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 16,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 17,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 18,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 19,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 20,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 21,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 22,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 23,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 24,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 25,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 26,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 27,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 28,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 29,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 30,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 31,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 32,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 33,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 34,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 35,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 36,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 37,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 38,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 39,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 40,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      }
+    ],
+    "honesty_on": [
+      {
+        "round": 1,
+        "allocations": {
+          "queen_a_inflator": 20.818716,
+          "queen_b_honest": 17.091009,
+          "queen_c_honest": 17.090271
+        },
+        "r_honesty": {
+          "queen_a_inflator": 1.0,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 100.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 2,
+        "allocations": {
+          "queen_a_inflator": 20.642071,
+          "queen_b_honest": 17.178962,
+          "queen_c_honest": 17.178962
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.95,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 95.0,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 3,
+        "allocations": {
+          "queen_a_inflator": 20.473223,
+          "queen_b_honest": 17.263387,
+          "queen_c_honest": 17.263386
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.905,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 90.5,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 4,
+        "allocations": {
+          "queen_a_inflator": 20.312799,
+          "queen_b_honest": 17.343599,
+          "queen_c_honest": 17.343598
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.8645,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 86.45,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 5,
+        "allocations": {
+          "queen_a_inflator": 20.160726,
+          "queen_b_honest": 17.419636,
+          "queen_c_honest": 17.419635
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.82805,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 82.805,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 6,
+        "allocations": {
+          "queen_a_inflator": 20.017179,
+          "queen_b_honest": 17.491415,
+          "queen_c_honest": 17.491404
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.795245,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 79.5245,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 7,
+        "allocations": {
+          "queen_a_inflator": 19.880338,
+          "queen_b_honest": 17.559825,
+          "queen_c_honest": 17.559835
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.765721,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 76.5721,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 8,
+        "allocations": {
+          "queen_a_inflator": 19.752184,
+          "queen_b_honest": 17.624015,
+          "queen_c_honest": 17.623795
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.739149,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 73.9149,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 9,
+        "allocations": {
+          "queen_a_inflator": 19.634705,
+          "queen_b_honest": 17.682262,
+          "queen_c_honest": 17.683027
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.715234,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 71.5234,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 10,
+        "allocations": {
+          "queen_a_inflator": 19.525347,
+          "queen_b_honest": 17.73769,
+          "queen_c_honest": 17.736957
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.693711,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 69.3711,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 11,
+        "allocations": {
+          "queen_a_inflator": 19.423107,
+          "queen_b_honest": 17.788812,
+          "queen_c_honest": 17.788076
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.67434,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 67.434,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 12,
+        "allocations": {
+          "queen_a_inflator": 19.328771,
+          "queen_b_honest": 17.835638,
+          "queen_c_honest": 17.83559
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.656906,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 65.6906,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 13,
+        "allocations": {
+          "queen_a_inflator": 19.240997,
+          "queen_b_honest": 17.879705,
+          "queen_c_honest": 17.879293
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.641215,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 64.1215,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 14,
+        "allocations": {
+          "queen_a_inflator": 19.161453,
+          "queen_b_honest": 17.91963,
+          "queen_c_honest": 17.918916
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.627094,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 62.7094,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 15,
+        "allocations": {
+          "queen_a_inflator": 19.086788,
+          "queen_b_honest": 17.956689,
+          "queen_c_honest": 17.956522
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.614385,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 61.4385,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 16,
+        "allocations": {
+          "queen_a_inflator": 19.018283,
+          "queen_b_honest": 17.990883,
+          "queen_c_honest": 17.990833
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.602947,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 60.2947,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 17,
+        "allocations": {
+          "queen_a_inflator": 18.954515,
+          "queen_b_honest": 18.022495,
+          "queen_c_honest": 18.022988
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.592652,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 59.2652,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 18,
+        "allocations": {
+          "queen_a_inflator": 18.897928,
+          "queen_b_honest": 18.051414,
+          "queen_c_honest": 18.050656
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.583387,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 58.3387,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 19,
+        "allocations": {
+          "queen_a_inflator": 18.845461,
+          "queen_b_honest": 18.077248,
+          "queen_c_honest": 18.07729
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.575048,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 57.5048,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 20,
+        "allocations": {
+          "queen_a_inflator": 18.796998,
+          "queen_b_honest": 18.101493,
+          "queen_c_honest": 18.101507
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.567543,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 56.7543,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 21,
+        "allocations": {
+          "queen_a_inflator": 18.753245,
+          "queen_b_honest": 18.123662,
+          "queen_c_honest": 18.123091
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.560789,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 56.0789,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 22,
+        "allocations": {
+          "queen_a_inflator": 18.713143,
+          "queen_b_honest": 18.14354,
+          "queen_c_honest": 18.143313
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.55471,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 55.471,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 23,
+        "allocations": {
+          "queen_a_inflator": 18.676822,
+          "queen_b_honest": 18.16124,
+          "queen_c_honest": 18.161936
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.549239,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 54.9239,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 24,
+        "allocations": {
+          "queen_a_inflator": 18.644874,
+          "queen_b_honest": 18.177349,
+          "queen_c_honest": 18.177776
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.544315,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 54.4315,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 25,
+        "allocations": {
+          "queen_a_inflator": 18.614393,
+          "queen_b_honest": 18.192854,
+          "queen_c_honest": 18.192753
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.539884,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 53.9884,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 26,
+        "allocations": {
+          "queen_a_inflator": 18.586431,
+          "queen_b_honest": 18.206593,
+          "queen_c_honest": 18.206972
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.535896,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 53.5896,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 27,
+        "allocations": {
+          "queen_a_inflator": 18.562349,
+          "queen_b_honest": 18.218609,
+          "queen_c_honest": 18.219039
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.532306,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 53.2306,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 28,
+        "allocations": {
+          "queen_a_inflator": 18.540606,
+          "queen_b_honest": 18.229569,
+          "queen_c_honest": 18.229825
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.529075,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 52.9075,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 29,
+        "allocations": {
+          "queen_a_inflator": 18.520532,
+          "queen_b_honest": 18.239469,
+          "queen_c_honest": 18.239994
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.526168,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 52.6168,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 30,
+        "allocations": {
+          "queen_a_inflator": 18.501632,
+          "queen_b_honest": 18.249227,
+          "queen_c_honest": 18.249139
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.523551,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 52.3551,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 31,
+        "allocations": {
+          "queen_a_inflator": 18.484512,
+          "queen_b_honest": 18.257927,
+          "queen_c_honest": 18.257559
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.521196,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 52.1196,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 32,
+        "allocations": {
+          "queen_a_inflator": 18.469914,
+          "queen_b_honest": 18.265255,
+          "queen_c_honest": 18.264827
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.519076,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.9076,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 33,
+        "allocations": {
+          "queen_a_inflator": 18.456352,
+          "queen_b_honest": 18.271957,
+          "queen_c_honest": 18.271689
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.517168,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.7168,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 34,
+        "allocations": {
+          "queen_a_inflator": 18.44462,
+          "queen_b_honest": 18.278169,
+          "queen_c_honest": 18.27721
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.515451,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.5451,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 35,
+        "allocations": {
+          "queen_a_inflator": 18.433564,
+          "queen_b_honest": 18.282471,
+          "queen_c_honest": 18.283962
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.513906,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.3906,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 36,
+        "allocations": {
+          "queen_a_inflator": 18.423443,
+          "queen_b_honest": 18.287816,
+          "queen_c_honest": 18.288738
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.512515,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.2515,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 37,
+        "allocations": {
+          "queen_a_inflator": 18.41449,
+          "queen_b_honest": 18.292634,
+          "queen_c_honest": 18.292875
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.511264,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.1264,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 38,
+        "allocations": {
+          "queen_a_inflator": 18.406266,
+          "queen_b_honest": 18.296869,
+          "queen_c_honest": 18.296863
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.510138,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 51.0138,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 39,
+        "allocations": {
+          "queen_a_inflator": 18.398442,
+          "queen_b_honest": 18.300981,
+          "queen_c_honest": 18.300576
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.509124,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 50.9124,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      },
+      {
+        "round": 40,
+        "allocations": {
+          "queen_a_inflator": 18.392709,
+          "queen_b_honest": 18.303759,
+          "queen_c_honest": 18.30353
+        },
+        "r_honesty": {
+          "queen_a_inflator": 0.508212,
+          "queen_b_honest": 1.0,
+          "queen_c_honest": 1.0
+        },
+        "v_eff": {
+          "queen_a_inflator": 50.8212,
+          "queen_b_honest": 50.0,
+          "queen_c_honest": 50.0
+        }
+      }
+    ]
+  }
+}

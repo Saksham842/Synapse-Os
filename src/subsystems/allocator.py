@@ -56,7 +56,7 @@ def solve_nash_usd_allocation(
         breach = cp.pos(b.work_tokens * cp.inv_pos(f[i]) - b.deadline_sec)
         u_i = w1 * v_eff - w2 * cp.square(f[i]) - w3 * breach
         d_i = w1 * v_eff - w2 * (f_max ** 2) - w3 * (b.work_tokens / max(b.f_min, 1e-3)) - 1.0
-        utilities.append(cp.log(u_i - d_i))
+        utilities.append(max(v_eff, 1e-3) * cp.log(u_i - d_i))
 
     prob = cp.Problem(cp.Maximize(cp.sum(utilities)), constraints)
     try:

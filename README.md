@@ -22,11 +22,11 @@
 | + Nash Allocator ON vs OFF (2-load contention F_max=55 vs 152) | `completed` | $0.008526 | 40693 | 97.596 | 0.8200 |
 
 ### 2. Allow-List Trade-Off & v5 Hold-Out (`v4_error_breakdown.json`: 0 confident-wrong toolbox, 14 LLM errors)
-| Dataset | Total | Escalated | Escalation Rate | Confident-Wrong Toolbox | Escalation Recall (Novel) | Final Accuracy |
-| --- | --- | --- | --- | --- | --- | --- |
-| `v2` (30% ambiguous) | 100 | 32 | 0.32 | 0 | — | — |
-| `v4` (hold-out) | 50 | 25 | 0.5 | 0 | 1.0 | — |
-| `v5` (hold-out, unseen) | 50 | 25 | 0.5 | 0 | 1.0 | 0.9 |
+| Dataset | Total | Escalated | False-Esc (Clean) | Confident-Wrong Toolbox | Escalation Recall (Novel) | LLM Acc (Escalated) | Final Accuracy |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `v2` (30% ambiguous) | 100 | 32 | 0.0286 | 0 | — | 0.4375 | 0.82 |
+| `v4` (hold-out) | 50 | 25 | 0.0 | 0 | 1.0 | 0.44 | 0.72 |
+| `v5` (hold-out, unseen) | 50 | 25 | 0.0 | 0 | 1.0 | 0.8 | 0.9 |
 
 ### 3. Stability Lab (`F_max=55.0` vs Demand `152.0`)
 | Gain | Uncapped (`stability_retest.json`) | Capped `k_eff <= 1.0` (`stability_retest_capped.json`) |
@@ -36,12 +36,20 @@
 | `K=8.0` | FAIL (`spread=0.103313`) | PASS (`spread=0.03569`) |
 
 ### 4. Allocator 300-Instance 5-Queen Monte Carlo (`seed=2026`)
+Outperforms FCFS (`100%`) and usually proportional (`83%`); comparable to equal split (paired diff `nash - equal`: cost `-0.3681` `[-0.5231, -0.213]`, lateness `-0.4745` `[-0.5818, -0.3672]`).
+
 | Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
 | --- | --- | --- | --- |
 | `nash` | 5.4039 [5.0782, 5.7297] | 7.6320 [6.8763, 8.3878] | — |
 | `equal` | 5.8163 [5.4267, 6.2058] | 8.4308 [7.6878, 9.1737] | 0.1867 |
 | `proportional` | 6.4753 [6.0372, 6.9133] | 7.9735 [7.2066, 8.7405] | 0.83 |
 | `fcfs` | 13.6078 [12.7259, 14.4897] | 46.6042 [44.9581, 48.2502] | 1.0 |
+
+### 4b. Bid-Honesty EMA Experiment (Round 40, `F_max=55.0`, 2x Inflator Queen A)
+| Condition | Queen A `R_honesty` | Queen A `V_eff` | Queen A Share | Queen B Share | Queen C Share | Inflator Delta (ON - OFF) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Honesty EMA OFF | 1.000000 | 100.00 | 20.8187 | 17.0910 | 17.0903 | — |
+| Honesty EMA ON | 0.508212 | 50.82 | 18.3927 | 18.3038 | 18.3035 | `-2.4260` |
 
 ### 5. Phase-C Live 3-Queen Contention (`300` Instances, `F_max=55.0`)
 | Method | Cost Mean & 95% CI | Lateness Mean & 95% CI | Fraction Nash Beats Both |
@@ -64,7 +72,7 @@
 - **Groq list-price estimates:** Every LLM USD figure is a list-price estimate computed from token counts and `.env` list prices (`FRONTIER_MODEL` = largest Groq model, not a frontier proprietary model).
 - **Virtual allocator units:** Nash Bargaining simulations use virtual capacity (`F_max`) and workload units (`W_i`) rather than live multi-tenant billing telemetry.
 - **Post-hoc gain cap (`k_effective <= 1.0`):** Added after the uncapped Stability Lab run failed at `K=8.0` (`tail_spread=0.103313`).
-- **HMAC federation (not asymmetric):** Inter-Queen envelopes and `0-Login` webhooks use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; asymmetric ECDSA signing is deferred.
+- **HMAC federation (not asymmetric):** Inter-Queen envelopes and `0-Login` webhooks use shared-secret HMAC-SHA256 with a 30s timestamp + nonce cache; the 30-second nonce replay cache is in-memory and resets on process restart; asymmetric ECDSA signing is deferred.
 - **4 Queens planned only:** 3 Queens (`back_office`, `sales_ops`, `marketing_ops`) are wired live; the remaining 4 Queens in the UI are explicitly labeled `PLANNED · NO LIVE TELEMETRY` / `PLANNED / ILLUSTRATIVE NUMBERS`.
 
 ## Quickstart & Verification
